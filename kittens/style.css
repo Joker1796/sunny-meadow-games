@@ -1,0 +1,77 @@
+*{box-sizing:border-box;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none}
+:root{font:800 18px/1.15 ui-rounded,"Arial Rounded MT Bold","Trebuchet MS",system-ui,sans-serif;color:#603c39;background:#f8e6cb}
+body{margin:0;background:radial-gradient(#edd4b7 1.5px,transparent 2px) 0 0/22px 22px;min-height:100dvh}
+button{font:inherit;border:0;padding:0;color:inherit;cursor:pointer;background:none;touch-action:manipulation}
+button:active{scale:.95}
+button:focus-visible{outline:4px solid #2a858b}
+main{margin:auto;min-height:100svh;width:min(100%,650px);background:linear-gradient(#ffefd2,#fff9eb);padding:calc(9px + env(safe-area-inset-top)) 12px calc(14px + env(safe-area-inset-bottom));box-shadow:0 0 40px #80422217}
+.art{display:block;aspect-ratio:1;width:100%;pointer-events:none;background-repeat:no-repeat;clip-path:inset(1%)}
+header{display:flex;align-items:center;justify-content:space-between;margin-bottom:11px;gap:4px}
+.round,.choice,.controls button,.tiles button,.faces button{background:#fffefa;border:3px solid white;box-shadow:0 4px #d7915f40,0 6px 12px #99593218}
+.round{border-radius:50%;width:clamp(42px,6.5svh,56px);aspect-ratio:1;display:grid;place-items:center;flex-shrink:0}
+.round svg,.hint svg{width:62%;height:62%;fill:#b05d45;stroke:#b05d45;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+h1,h2{font-weight:1000;font-size:clamp(23px,6.6vw,33px);line-height:1.1;margin:0;letter-spacing:-.7px;text-align:center}
+h1{color:#994635;font-size:clamp(27px,7.5vw,40px);text-shadow:0 2px white}
+h1 em{color:#11807d;font-style:normal}
+.hero{position:relative;border-radius:32px;overflow:hidden;background:#a4dcdf;border:4px solid white;height:clamp(145px,27svh,300px);box-shadow:0 4px #e1b0855c;isolation:isolate}
+.hero .backdrop{position:absolute;inset:0;z-index:-1;filter:saturate(.96)}
+.hero .backdrop:after{content:'';display:block;background:linear-gradient(transparent 50%,#92bd48aa);height:100%}
+.hero .actor{width:min(38%,26svh);bottom:4%;top:auto;translate:-50% 0}
+.hero .actor:nth-child(3){width:min(43%,28svh);z-index:2;bottom:-1%}
+.actor{position:absolute;translate:-50% -50%;aspect-ratio:1;touch-action:none;z-index:3;isolation:isolate}
+.actor:before{content:'';position:absolute;left:15%;right:15%;height:9%;bottom:0;background:#6b341e47;filter:blur(4px);border-radius:50%;z-index:-1}
+.actor>.art:first-child{animation:breathe 3.1s infinite alternate ease-in-out;transform-origin:50% 94%}
+.actor.joy>.art:first-child{animation:hop .52s ease-out}
+@keyframes breathe{to{transform:scale(1.018,.972) rotate(1.4deg)}}
+@keyframes hop{40%{transform:translateY(-12%) rotate(6deg)}70%{transform:scale(1.06,.95)}}
+.tabs{display:flex;gap:5px;margin:14px auto;background:#efd6ae75;padding:5px;border-radius:24px}
+.tabs button{flex:1;padding:10px 0;border-radius:20px;font-size:clamp(15px,4.5vw,19px);display:flex;align-items:center;justify-content:center;gap:4px}
+.tabs svg{width:23px;height:23px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.tabs [aria-pressed=true],.go{background:#197e76;color:white;box-shadow:0 3px #115d58}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.tiles button{border-radius:22px;overflow:hidden;font-size:clamp(16px,4.4vw,20px);line-height:1.7}
+.tiles .picture{display:block;position:relative;overflow:hidden;height:clamp(83px,16.7svh,182px);border-radius:18px}
+.tiles .picture .art{position:absolute;right:5%;bottom:1%;width:auto;height:71%;filter:drop-shadow(0 4px 3px #6b32162b)}
+.tiles button:nth-child(5){grid-column:1/-1;display:flex;align-items:center;gap:16px}
+.tiles button:nth-child(5) .picture{width:47%;height:clamp(58px,8.2svh,95px)}
+.faces,.controls{display:flex;justify-content:center;align-items:center;gap:9px}
+.faces{margin:0 auto 12px}
+.faces button{flex:1;border-radius:35px;display:flex;align-items:center;gap:2px;font-size:clamp(12px,3.5vw,17px);padding-right:4px;justify-content:center;overflow:hidden}
+.faces button span{width:min(10vw,5svh);border-radius:50%;margin-top:2px}
+.faces button[aria-pressed=true]{background:#fff2b9;border-color:#efa131}
+.scene{margin:auto;position:relative;height:auto;aspect-ratio:1;width:min(100%,58svh);border-radius:30px;border:4px solid white;box-shadow:0 5px #c57b4830;isolation:isolate;overflow:hidden;touch-action:none;container-type:inline-size}
+.placed{position:absolute;translate:-50% -50%;z-index:4;touch-action:none;aspect-ratio:1}
+.placed>.art{height:100%}
+.slot{pointer-events:none;position:absolute;translate:-50% -50%;aspect-ratio:1;z-index:5}
+.hint{display:flex;justify-content:center;align-items:center;gap:7px;margin:6px auto;min-height:3.05em;font-size:clamp(16px,4.3vw,21px);max-width:95%}
+.hint svg{width:21px;height:21px;flex-shrink:0}
+.controls{gap:7px;flex-wrap:wrap;max-width:560px;margin:auto}
+.controls button{position:relative;border-radius:22%;width:min(21vw,12.8svh,112px);aspect-ratio:1;padding:3px;touch-action:none}
+.controls button.label,.go{border-radius:24px;width:auto;aspect-ratio:auto;padding:12px 17px;font-size:18px;background:#197e76;color:white}
+.controls button.used{opacity:.45;pointer-events:none}
+.controls .picked{border-color:#efa131;background:#fff0be}
+.controls button .art{height:100%}
+.ghost{position:fixed;translate:-50% -69%;width:min(26vw,140px);filter:drop-shadow(0 5px 5px #743c3655);z-index:100;pointer-events:none}
+.scene .glow{border:3px dashed #fffae8;background:#ffed9652;box-shadow:0 0 15px #ffc434;border-radius:35%;animation:pulse 1.2s infinite alternate}
+@keyframes pulse{to{box-shadow:0 0 5px white;background:#ffed960a}}
+.night{box-shadow:inset 0 0 0 600px #28194d7a}
+.night .actor{filter:brightness(.73)}
+.star{position:absolute;pointer-events:none;z-index:22;font-size:8cqw;color:#ffcb26;text-shadow:0 1px 4px #fff;translate:-50% -50%}
+.bubble{border-radius:50%;border:1px solid white;background:radial-gradient(circle at 30% 26%,white 8%,#cff7ffcc 18%,#bbdaff88 52%,#f6b7e8bb);box-shadow:inset 0 -2px 5px white}
+.mess{border-radius:61% 35% 54% 46%;background:#9a592f;box-shadow:6px 3px #864421,-4px 8px #8d502b;opacity:.9}
+.badge{border-radius:20px;padding:7px 12px;background:#fff9e5;color:#725044;position:absolute;top:4%;left:4%;z-index:10;pointer-events:none}
+.sheet{position:absolute;bottom:0;left:0;width:100%;height:40%;border-radius:10% 10% 0 0;background:repeating-linear-gradient(45deg,#b2dbdc 0 16px,#c7e8db 16px 32px);border-top:6px solid white;pointer-events:none}
+.candle{background:repeating-linear-gradient(45deg,#e9718c 0 5px,#fff8c9 5px 10px);border-radius:4px;height:12%;box-shadow:1px 1px 3px #75402150}
+.candle:before{content:'';position:absolute;bottom:104%;width:160%;left:-30%;aspect-ratio:1;border-radius:0 55% 60%;rotate:45deg;background:#ffbd1a;box-shadow:0 0 10px 4px #fff689;animation:glimmer .5s infinite alternate}
+@keyframes glimmer{to{scale:.8 1.15}}
+.float{animation:bob 2s infinite alternate ease-in-out}
+@keyframes bob{to{transform:translateY(-9%) rotate(5deg)}}
+@media(min-width:760px) and (orientation:landscape){main.inside{width:min(95%,1080px);display:grid;grid-template-columns:60% 40%;grid-template-rows:auto auto 1fr auto;align-content:center;min-height:100dvh}header{grid-column:1/-1}.scene{grid-column:1;grid-row:2/5;width:min(100%,80svh)}.faces,.controls,.hint{grid-column:2;width:100%}.controls button{width:min(13vw,17vh,108px)}.faces button{font-size:14px}.faces button span{width:32px}.hint{grid-row:4}.controls{align-self:center}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+
+.asleep .wear,.wear[hidden]{display:none}
+.wardnav{display:flex;justify-content:center;gap:6px;width:100%;padding:6px 0}
+.wardnav button{width:auto;aspect-ratio:auto;font-size:clamp(13px,3.9vw,16px);padding:10px;border-radius:21px}
+.wardnav [aria-pressed=true]{background:#1c8174;color:white}
+.actor.joy>.art:first-child{animation-delay:0s!important}
+@media(max-height:755px){.hero{height:23svh}.tiles .picture{height:14.5svh}.tabs{margin:9px auto}.controls button.label{padding:9px 12px}.faces{margin-bottom:6px}.hint{margin:2px auto}.controls:has(.wardnav) button:not(.label):not(.wardnav button){width:10.4svh}}
