@@ -9,33 +9,34 @@ function positioned(parent,node,x,y,w){
   Object.assign(node.style,{left:x+'%',top:y+'%',width:w+'%'})
   parent.append(node);return node
 }
-const lightNames=['Звёздочки','Капельки','Жемчужины','Сердечки','Снежинки','Фонарики']
+const speech9=tracks[7][0]
+function gem(i){
+  const p=document.createElement('span')
+  p.className='gem';p.style.backgroundPosition=i%4*100/3+'% '+Math.floor(i/4)*100/3+'%'
+  return p
+}
 function bulbs(kind,preview=false){
   const group=document.createElement('span')
-  group.className='strand design'+kind
-  const palette=['#ffad18 #ffde65','#20bafa #bba4ff','#ffb896 #fff6ce #ffc453','#ff3f72 #ff96b5','#68dffa #c5f8ff','#ff4937 #ffbf23 #38e4ae #5cd4ff'][kind].split(' ')
-  const cable=document.createElementNS('http://www.w3.org/2000/svg','svg')
-  cable.setAttribute('viewBox','0 0 100 100');cable.setAttribute('preserveAspectRatio','none')
-  let path=''
+  group.className='strand'
+  let paths=''
   for(let row=0;row<(preview?1:4);row++){
-    const width=preview?86:26+row*15, y=preview?28:19+row*17, sag=preview?29:7
-    const count=preview?4:5+row*2
-    path+='M'+(50-width/2)+' '+y+' q'+width/2+' '+sag*2+' '+width+' 0 '
+    const width=preview?88:25+row*16
+    const count=preview?3:4+row*2
+    const y=preview?25:17+row*17
+    const depth=preview?23:7
+    paths+='M'+(50-width/2)+' '+y+' q'+width/2+' '+(2*depth)+' '+width+' 0 '
     for(let j=0;j<count;j++){
-      const t=j/(count-1)
-      const p=positioned(group,document.createElement('i'),50+width*(t-.5),y+4*t*(1-t)*sag+(preview?9:1.8),preview?22:5.4)
-      p.style.setProperty('--glow',palette[(row+j)%palette.length])
-      p.style.animationDelay=-j*.21+'s'
+      const t=(j+.32)/(count-.36)
+      const p=positioned(group,gem(kind),50+width*(t-.5),y+4*t*(1-t)*depth,preview?32:6.8)
+      p.style.animationDelay=-j*.31+'s'
     }
   }
-  cable.innerHTML='<path d="'+path+'" fill="none" stroke="#774515" stroke-width="'+(preview?3:.7)+'"/><path d="'+path+'" fill="none" stroke="#ffda77" stroke-width="'+(preview?1:.24)+'"/>'
-  group.prepend(cable)
+  group.insertAdjacentHTML('afterbegin','<svg viewBox="0 0 100 100" preserveAspectRatio="none"><path d="'+paths+'" fill="none" stroke="#473f24" stroke-width="'+(preview?2:.55)+'"/></svg>')
   return group
 }
-
 function newYear(s,tray,hint){
   main.classList.add('holiday')
-  const speech=tracks[4][0]
+  const speech=speech9
   const labels=['Звезда','Красный шар','Сосулька','Розовая погремушка','Шишка','Снегурочка','Ракета','Огурчик','Колокольчик','Снеговик','Грибок','Голубой шар','Красная погремушка','Белочка','Кукуруза','Часы']
   labels.push('Петушок','Земляника','Чайник','Домик','Зайчик','Самолёт','Рыбка','Варежка','Балерина','Месяц','Валенок','Лошадка','Космонавт','Бабочка','Лимон','Леденец')
   let held=false
@@ -63,6 +64,7 @@ function newYear(s,tray,hint){
       if(y>=-6&&y<=103&&x>=-3&&x<=103)drop(x,y,b)
     }
     b.onclick=e=>{if(e.detail===0)drop(50,art.classList.contains('ornament')&&tray.children.length>1?45:10,b)}
+    return b
   }
   function hang(id,x,y,size=16){
     const p=positioned(s,sprite8(id),x,y,size)
@@ -80,7 +82,10 @@ function newYear(s,tray,hint){
   }
   function garland(){
     tray.replaceChildren();hint(speech[2])
-    ;lightNames.forEach((name,k)=>item(name,bulbs(k,true),()=>finish(k)))
+    ;['Звёздочки','Капельки','Сердечки','Шарики','Снежинки','Фонарики'].forEach((name,k)=>{
+      const b=item(name,bulbs(k,true),()=>finish(k))
+      b.onclick=()=>{if(b.isConnected)finish(k)}
+    })
   }
   function decorations(){
     tray.replaceChildren();hint(speech[1])
@@ -88,19 +93,19 @@ function newYear(s,tray,hint){
     const ids=mix(pool).slice(0,5)
     const next=document.createElement('button')
     next.textContent='Далее ›';next.className='nextTree';next.onclick=garland;next.disabled=true
-    let total=0
+    
     ids.forEach((_,i)=>{
       item(labels[ids[i]],sprite8(ids[i]),(x,y,b)=>{
         hang(ids[i],Math.max(6,Math.min(94,x)),Math.max(7,Math.min(93,y)),14)
         ids[i]=mix(pool.filter(n=>!ids.includes(n)))[0]
         art.style.cssText=sprite8(ids[i]).style.cssText
         b.setAttribute('aria-label',labels[ids[i]])
-        next.disabled=++total<5
-        next.textContent=total<5?total+' / 5':'Далее ›'
+        next.disabled=false
+        next.textContent='Далее ›'
       })
       const art=tray.lastChild.firstChild
     })
-    next.textContent='0 / 5';tray.append(next)
+    next.textContent='Далее ›';tray.append(next)
   }
   hint(speech[0])
   item(labels[0],sprite8(0),(x,y)=>{
@@ -187,7 +192,7 @@ function silhouettes(s,tray,hint){
       b.onclick=()=>{
         if(answer!==option){b.animate([{rotate:'0deg'},{rotate:'-11deg'},{rotate:'10deg'},{rotate:'0deg'}],400);return}
         for(const item of tray.children)item.disabled=true
-        ping(750)
+        target.classList.remove('shade');ping(750)
         if(++n===rounds.length){
           hint('Молодец!');tray.replaceChildren(again(10))
           count.textContent='10 из 10'
@@ -196,7 +201,7 @@ function silhouettes(s,tray,hint){
     }
   }
   hint('Чья это тень?')
-  $('#hint').onclick=null
+  $('#hint').onclick=()=>say(speech9[6])
   round()
 }
 function mazeMap(size){
@@ -220,10 +225,11 @@ function mazeMap(size){
   for(let k=end;k!==undefined;k=parent.get(k))route.unshift(k)
   return {size,edges:edges.map(pair=>pair.map(cell)),route:route.map(cell)}
 }
-let previousPaths=[]
+let previousPaths=[],mazeQueue=[]
 function mazeRounds(){
+  if(mazeQueue.length)return mazeQueue.splice(0,5)
   const ids=[],maps=[]
-  for(const size of [3,3,4,4,5]){
+  for(const size of Array(3).fill([3,3,4,4,5]).flat()){
     let map,key
     for(let attempt=0;attempt<80;attempt++){
       map=mazeMap(size);key=size+':'+map.route.join()
@@ -232,7 +238,7 @@ function mazeRounds(){
     ids.push(key);maps.push(map)
   }
   previousPaths=ids
-  return maps
+  mazeQueue=maps;return mazeQueue.splice(0,5)
 }
 function mazes(s,tray,hint){
   main.classList.add('paths')
@@ -281,7 +287,7 @@ function mazes(s,tray,hint){
     const count=document.createElement('strong')
     count.textContent=(index+1)+' / '+maps.length
     tray.replaceChildren(count)
-    hint('Веди пальчиком по дорожке.')
+    hint(speech9[4])
   }
   start()
 }

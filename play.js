@@ -22,7 +22,7 @@ function warm(k){
 let mealVoice
 function chooseMealVoice(){
  const ru=window.speechSynthesis?.getVoices().filter(v=>/^ru/i.test(v.lang)&&v.localService)||[]
- mealVoice=ru.find(v=>/premium|enhanced|milena|katya|irina|svetlana|natural/i.test(v.name))||ru[0]||null
+ mealVoice=ru.find(v=>/premium|enhanced|natural|улучш/i.test(v.name))||ru.find(v=>/milena|katya|irina|svetlana/i.test(v.name))||ru[0]||null
 }
 function speakText(t){
   return new Promise(resolve=>{
@@ -30,8 +30,10 @@ function speakText(t){
     const u=new SpeechSynthesisUtterance(t);u.lang='ru-RU';u.rate=.91
     const voices=speechSynthesis.getVoices().filter(v=>/^ru/i.test(v.lang))
     const local=voices.find(v=>v.localService)
-    if(game===0&&mealVoice)u.voice=mealVoice;else if(local)u.voice=local
-    u.onend=u.onerror=resolve;finishVoice=resolve
+    if(game===0){if(mealVoice)u.voice=mealVoice}else if(local)u.voice=local
+    const complete=()=>{if(finishVoice===complete)finishVoice=null;clearTimeout(limit);resolve()}
+    const limit=setTimeout(complete,Math.max(6500,t.length*160))
+    u.onend=u.onerror=complete;finishVoice=complete
     speechSynthesis.speak(u)
   })
 }
@@ -40,7 +42,7 @@ async function say(t,face){
   voice=t
   if(!sound)return
   const what=clean(t)
-  if(game===0&&mealVoice)return speakText(what)
+  if(game===0&&window.speechSynthesis)return speakText(what)
   if(!keys.has(t)||what!==t)return speakText(what)
   const [k,i]=keys.get(t),[offset,duration]=tracks[k][1][i]
   let buffer

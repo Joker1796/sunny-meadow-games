@@ -35,20 +35,27 @@ let visit=0
 try{visit=Math.max(0,parseInt(localStorage.getItem('mealVisit'),10)||0)}catch{}
 function lunch(s,tray,hint){
   chooseMealVoice();main.classList.add('meal','guests')
-  const round=visit++,exact=round%2===0,cycle=Math.floor(round/6)
+  const round=visit++,exact=round%2===0,cycle=Math.floor(round/12)
   try{localStorage.setItem('mealVisit',String(visit))}catch{}
-  const hero=(round+cycle)%6
-  const names=['Девочка','Мальчик','Бабушка','Дедушка','Дядя','Старший братик']
+  const guest=[0,6,1,7,2,8,3,9,4,10,5,11][(round+cycle)%12]
+  const hero=guest%6
+  const names=['Девочка','Мальчик','Бабушка','Дедушка','Дядя','Старший братик','Девочка с кудряшками','Мальчик с чёлкой','Бабушка в сари','Дедушка в очках','Рыжеволосый дядя','Старшая сестра']
   const choices=chooseNine()
   const orders=['meal','drink','snack'].map(kind=>choices.find(i=>category(i)===kind))
   const eaten=new Set()
   const line=$('#hint')
   line.setAttribute('aria-live','polite')
-  s.setAttribute('aria-label',names[hero])
+  s.setAttribute('aria-label',names[guest])
   s.classList.add('guest'+hero)
-  s.style.setProperty('--portrait',cycle%2?'url(outfits.webp)':'url(family.webp)')
+  s.style.setProperty('--portrait',guest>=6?'url(friends.webp)':cycle%2?'url(outfits.webp)':'url(family.webp)')
   s.style.setProperty('--frame',hero%3*50+'% '+Math.floor(hero/3)*100+'%')
-  const mouth=[43,44,44.5,40.5,39.6,39.2][hero]
+  const mouth=[43,44,44.5,40.5,39.6,39.2,43,43.5,42,40.5,39.5,39.5][guest]
+  if(guest>=6){
+    s.style.setProperty('--skin',['#b9653f','#ffcca8','#efa66d','#88452c','#ffbb87','#ffd0af'][hero])
+    s.style.setProperty('--lip',['#6c271e','#953824','#aa4030','#58221b','#963730','#ac463a'][hero])
+    s.classList.add('visitor')
+    if(cycle%2){const shirt=document.createElement('span');shirt.className='shirt';s.append(shirt)}
+  }
   s.style.setProperty('--mouth',mouth+'%')
   s.style.setProperty('--offset',(mouth-43)+'%')
   const face=document.createElement('div')
@@ -67,8 +74,8 @@ function lunch(s,tray,hint){
   }
   function ask(){
     current=request();line.textContent=clean(current)
-    const phrase=current
-    say(phrase,face).then(()=>{if(active&&!busy)face.className='face rest'})
+    if(sound&&window.speechSynthesis)face.className='face talking'
+    say(current,face).then(()=>{if(active&&!busy)face.className='face rest'})
   }
   stopLunch=()=>{active=false;repeatLunch=()=>{}}
   repeatLunch=()=>{if(!sound)hush();else if(!busy)ask()}
@@ -92,7 +99,8 @@ function lunch(s,tray,hint){
     eaten.add(category(i))
     line.textContent=dishes[i]
     b.animate([{transform:'scale(.88)'},{transform:'scale(1)'}],270)
-    await taste(s,face,i)
+    const named=exact?Promise.resolve():say(tracks[3][0][i])
+    await Promise.all([taste(s,face,i),named])
     if(!active)return
     busy=false;ask()
     if(eaten.size===3)tray.replaceChildren(again(0))

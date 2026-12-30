@@ -106,13 +106,7 @@ function kitten(s,tray,hint){
   }
   function prop(i){
     const p=document.createElement('span')
-    if(i===33||i===34){
-      p.className='prop special'
-      p.innerHTML='<svg viewBox="0 0 100 100" fill="#ff93b7" stroke="#923852" stroke-width="3" stroke-linejoin="round">'+(i===33?
-        '<path d="M53 53L67 90Q78 97 84 84L73 48Z"/><path fill="#8bdef4" d="M34 26L12 31V50L34 53Z"/><path d="M29 23L70 14A26 26 0 1 1 70 66L29 56Z"/><circle cx="70" cy="40" r="18" fill="#b4edff"/><path d="M63 30V50M70 27V53M77 30V50M15 37H2M15 44H4" stroke-linecap="round"/><path d="M37 30L51 27" stroke="white" stroke-width="5"/>':
-        '<g transform="rotate(35 50 50)"><path d="M14 20H86Q96 20 94 32V72Q90 82 86 72V38H14Q2 31 14 20Z"/>'+Array.from({length:8},(_,i)=>'<path d="M'+(16+9*i)+' 38v34" stroke="#c85580" stroke-width="6" stroke-linecap="round"/>').join('')+'<path d="M19 27H66" stroke="white" stroke-linecap="round"/></g>')+'</svg>'
-      return p
-    }
+    if(i===33||i===34)return gem(i-27)
     if(i===3||i>=25){const k=i===3?0:i-24;p.className='prop vet';p.style.backgroundPosition=(k%3)*50+'% '+Math.floor(k/3)*50+'%';return p}
     if(i>=16){
       const k=i-16;p.className='prop care';p.style.backgroundPosition=(k%3)*50+'% '+[0,49,100][Math.floor(k/3)]+'%';return p
@@ -235,7 +229,7 @@ function kitten(s,tray,hint){
   function done(msg){
     lock=true;need=(need+1)%wishes.length
     tray.replaceChildren();back();dots.textContent=''
-    if(!cat.classList.contains('asleep'))delight()
+    if(!cat.matches('.asleep,.brushed'))delight()
     hint(msg);ping(670);timer=setTimeout(menu,3000)
   }
   function progress(max){dots.textContent='●'.repeat(step)+'○'.repeat(max-step)}
@@ -274,7 +268,14 @@ function kitten(s,tray,hint){
           ping();cat.classList.add('eating');lock=true
           later(()=>{
             lock=false;cat.classList.remove('eating');hint(lines[39])
-            scrub(7,[36,49,63].map((x,i)=>mark('cream',x+Math.random()*6,41+Math.random()*5+(i===1?4:0),7+Math.random()*3)),()=>done(lines[55]))
+            cat.classList.add('whiskered')
+            const drops=[-1,1,Math.random()>.5?1:-1].map((dir,n)=>{
+              const x=54+dir*(n===2?8+Math.random()*5:16+Math.random()*10)
+              const p=mark('milkDrop',x,38+Math.random()*6+(n===2?5:0),10+Math.random()*3)
+              p.append(gem(11));return p
+            })
+            scrub(7,drops,()=>{done(lines[55])})
+
           },850)
         })
       },850)
@@ -425,51 +426,80 @@ function kitten(s,tray,hint){
     }
     next()
   }
-  function bath(){
-    s.className='washroom'
-    cat.style.bottom='12%'
-    const tub=place(12,9,54,82);cat.style.zIndex=1
-    const places=[[33,42],[71,42],[43,68],[65,73],[52,17]]
-    const tufts=[]
-    for(const [x,y,angle] of [[28,26,-50],[41,17,-25],[53,14,0],[68,17,25],[78,28,55],[27,41,-65],[77,43,65],[35,62,-42],[67,62,42],[46,71,-15],[61,73,18]]){
-      const tuft=mark('tuft',x,y,21,cat.querySelector('.coat'))
-      let hair=''
-      for(let j=0;j<42;j++){
-        const x=10+j*1.95,h=9+Math.random()*32,tip=x-14-Math.random()*12
-        const shade=['#f7be72','#e99349','#ffdf9b','#ce6d2e','#ffcd89'][j%5]
-        hair+='<path fill="'+shade+'" d="M'+x+' 98 Q'+(x+6)+' 53 '+tip+' '+h+' Q'+(x+15)+' 48 '+(x+9)+' 98Z"/>'
-      }
-      tuft.innerHTML='<svg viewBox="0 0 100 100">'+hair+'</svg>'
-      tuft.style.rotate=angle+'deg';tufts.push(tuft)
+  function grooming(from,to,id,finish){
+    tray.replaceChildren()
+    const brush=button(id,null);back()
+    hint(speech9[id===33?10:11])
+    const canvas=document.createElement('canvas')
+    canvas.width=canvas.height=500;canvas.className='coatCanvas';cat.append(canvas)
+    const paint=canvas.getContext('2d')
+    const off=document.createElement('canvas');off.width=off.height=500
+    const layer=off.getContext('2d'),pic=new Image()
+    const areas=[[36,18],[69,17],[54,40],[25,69],[54,69],[72,78]]
+    let covered=new Set(),last=null,ready=false
+    function draw(c,k){
+      const w=pic.naturalWidth/2,h=pic.naturalHeight/2
+      c.drawImage(pic,k%2*w,Math.floor(k/2)*h,w,h,0,0,500,500)
     }
-    const mud=places.map(([x,y])=>mark('mud',x,y,17,cat.querySelector('.coat')))
-    const burrs=[[68,16],[22,61],[60,57]]
-    hint('Вытащи колючки.');progress(3);back()
-    for(const [x,y] of burrs){
-      const p=mark('burr',x,y,20);p.append(prop(32))
+    function render(){
+      paint.clearRect(0,0,500,500)
+      draw(paint,to);paint.drawImage(off,0,0)
+    }
+    pic.onload=()=>{draw(layer,from);render();ready=true}
+    pic.src='groom.webp'
+    function comb(e){
+      if(!ready)return
+      const [x,y]=point(e)
+      if(x<0||y<0||x>100||y>100)return
+      layer.globalCompositeOperation='destination-out'
+      const n=last?Math.ceil(Math.hypot(x-last[0],y-last[1])/5):1
+      for(let k=1;k<=n;k++){
+        const u=5*(last?last[0]+(x-last[0])*k/n:x),v=5*(last?last[1]+(y-last[1])*k/n:y)
+        const mask=layer.createRadialGradient(u,v,62,u,v,113)
+        mask.addColorStop(0,'black');mask.addColorStop(1,'transparent')
+        layer.fillStyle=mask;layer.fillRect(u-114,v-114,228,228)
+        areas.forEach(([a,b],i)=>{if(!covered.has(i)&&Math.hypot(a-u/5,b-v/5)<22){
+          covered.add(i);sparkle(s,...point(e,s),'✦');ping(380+i*65)
+        }})
+      }
+      last=[x,y];render()
+      step=covered.size;progress(areas.length)
+      if(step===areas.length){
+        step=0;canvas.remove();finish();return true
+      }
+    }
+    step=0;progress(areas.length)
+    drag(brush,id,comb,undefined,()=>last=null)
+  }
+  function bath(){
+    s.className='washroom bathing'
+    cat.className='kit bathKit shaggy'
+    const tub=place(12,9,53,82);cat.style.zIndex=1
+    const places=[[29,42],[72,47],[40,69],[65,77]]
+    const mud=places.map(([x,y],i)=>{
+      const p=mark('splat',x,y,20+Math.random()*4)
+      p.append(gem(8+i%2));p.style.rotate=(Math.random()*70-35)+'deg';return p
+    })
+    hint(speech9[8]);progress(3);back()
+    for(const [x,y] of [[68,16],[22,61],[60,57]]){
+      const p=mark('burr',x,y,19);p.append(prop(32))
       drag(p,null,(e,dx,dy)=>{
         p.style.translate=dx+'px '+dy+'px'
-        if(Math.hypot(dx,dy)<35)return
+        if(Math.hypot(dx,dy)<32)return
         p.remove();ping();step++;progress(3);sparkle(s,...point(e,s),'✦')
         if(step===3){
           hint(lines[49])
           scrub(13,mud,()=>{
-            hint('Смой пену душем.')
+            hint(speech9[9])
             const foam=places.map(([x,y])=>mark('suds',x,y,21))
             scrub(31,foam,()=>{
-              tub.remove();hint('Высуши котика феном.')
-              scrub(33,places.map(([x,y])=>mark('wet',x,y,11)),()=>{
-                hint('Расчеши котика.')
-                tray.replaceChildren();const brush=button(34,null);back()
-                step=0;progress(tufts.length)
-                drag(brush,34,e=>{
-                  for(const tuft of tufts){
-                    if(tuft.classList.contains('smooth')||!near(e,50,50,98,tuft))continue
-                    tuft.classList.add('smooth');progressAfter()
-                  }
-                  if(step===tufts.length){done(lines[55]);return true}
-                })
-                function progressAfter(){step++;progress(tufts.length);ping(350+step*32)}
+              tub.remove();cat.className='kit bathKit soaking'
+              hint(lines[50])
+              scrub(7,places.map(([x,y])=>mark('wet',x,y,12)),()=>{
+                cat.className='kit bathKit drying'
+                grooming(1,2,33,()=>grooming(2,3,34,()=>{
+                  cat.className='kit bathKit brushed';done(speech9[22])
+                }))
               })
             })
           })
@@ -478,6 +508,7 @@ function kitten(s,tray,hint){
       },undefined,()=>p.style.translate='')
     }
   }
+
   function heartbeat(){
     if(!sound||!ctx)return
     for(let n=0;n<6;n++){
@@ -496,12 +527,12 @@ function kitten(s,tray,hint){
     cat.className='kit fever'
     const plan=[
       [19,41,40,32,lines[43],'40 °C'],
-      [25,55,60,21,'Послушай сердечко.','♥'],
-      [27,53,43,15,'Загляни в горлышко.','А-а-а!'],
-      [28,27,17,19,'Посмотри ушки.','✓'],
-      [29,53,36,14,'Проверь носик.','✓'],
-      [26,53,43,17,'Доктор дал котику лекарство.','♥'],
-      [30,52,18,19,'Положи прохладный компресс на лоб.','♥'],
+      [25,55,60,21,speech9[15],'♥'],
+      [27,53,43,15,speech9[16],'А-а-а!'],
+      [28,27,17,19,speech9[17],'✓'],
+      [29,53,36,14,speech9[18],'✓'],
+      [26,53,43,17,speech9[19],'♥'],
+      [30,52,18,19,speech9[20],'♥'],
       [20,53,42,18,lines[45],'♥']
     ]
     const tools=new Map()
@@ -563,7 +594,7 @@ function kitten(s,tray,hint){
     cat.style.width='54%';cat.style.bottom='39%';cat.style.zIndex=1
     pull(cat,'y',1,Math.max(40,s.clientHeight*.14),()=>{
       cat.style.bottom='14%';cat.className='kit asleep';cat.style.pointerEvents='none'
-      ping();hint('Подтяни одеяло.')
+      ping();hint(speech9[14])
       const blanket=place(21,19,79,62);blanket.classList.add('movable')
       pull(blanket,'y',-1,Math.max(32,s.clientHeight*.10),()=>{
         blanket.style.top='67%';blanket.style.pointerEvents='none'
@@ -574,7 +605,7 @@ function kitten(s,tray,hint){
         function close(){
           if(windowPane.disabled)return
           windowPane.disabled=true;windowPane.classList.add('closed');ping()
-          hint(lines[47])
+          hint(speech9[13])
           const lamp=document.createElement('button')
           lamp.className='lamp';lamp.setAttribute('aria-label','Выключи свет')
           lamp.innerHTML='<i></i>';s.append(lamp)
@@ -599,7 +630,10 @@ function kitten(s,tray,hint){
         cat.style.bottom='21%';lock=true;cat.style.pointerEvents='none'
         later(()=>{
           lock=false;cat.style.bottom='38%';cat.className='kit';hint(lines[42])
-          scrub(17,[24,45,66].map(x=>mark('lump',x+Math.random()*10,40+Math.random()*16,18,pan)),()=>win(lines[55]))
+          scrub(17,[28,50,72].map(x=>{
+            const p=mark('poop',x+Math.random()*8-4,39+Math.random()*15,18+Math.random()*4,pan)
+            p.append(gem(10));return p
+          }),()=>win(lines[55]))
         },1100)
       })
     })

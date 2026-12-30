@@ -363,3 +363,26 @@ main.holiday{height:100dvh;position:relative;max-width:none;background:#63381e}
 .menu .art{max-height:calc((100svh - 275px - env(safe-area-inset-top) - env(safe-area-inset-bottom))/4)}
 .menu{margin-top:12px;gap:10px}
 @media(min-aspect-ratio:4/3){.menu .art{max-height:29svh}}
+.gem{display:block;aspect-ratio:1;width:100%;background:url(sparkles.webp) 0 0/400% 400% no-repeat;clip-path:inset(1%);pointer-events:none}
+.strand .gem{position:absolute;translate:-50% -8%;transform-origin:50% 6%}
+.lit .strand .gem{animation:shine 1.22s ease-in-out infinite alternate}
+.holiday #scene>.strand{pointer-events:none}
+.holiday #scene .strand svg{touch-action:none}
+.pet .splat,.pet .poop,.pet .milkDrop{position:absolute;aspect-ratio:1;translate:-50% -50%;pointer-events:none}
+.pet .poop,.pet .milkDrop{filter:drop-shadow(1px 2px 1px #6e371963)}
+.pet .milkDrop{animation:dripMilk 2.2s ease-in-out alternate infinite;transform-origin:50% 0}
+@keyframes dripMilk{to{scale:.94 1.12}}
+.pet .splat{mix-blend-mode:multiply}
+.bathKit .coat,.bathKit .coatCanvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.bathKit .coat{background:url(groom.webp) 0 0/200% 200%;animation:none;rotate:0deg}
+.bathKit .whisk,.bathKit .blink,.bathKit.drying .coat{display:none}
+.bathKit.soaking .coat{background-position:100% 0}
+.bathKit.brushed .coat{background-position:100% 100%;animation:inhale 3s infinite}
+.pet #scene.bathing>.prop{top:auto!important;bottom:0}
+.pet .bathing .bathKit{bottom:7%;width:min(89cqw,82cqh)}
+.guests .visitor .smile{background:var(--skin);box-shadow:0 0 5px 3px var(--skin);width:13%;left:50.9%}
+.guests .visitor .smile:after{border-color:var(--lip)}
+.guests .visitor .shirt{position:absolute;inset:0;background:var(--portrait) var(--frame)/300% 200%;filter:hue-rotate(108deg);clip-path:polygon(33% 51%,43% 55%,50% 61%,61% 55%,67% 51%,75% 61%,78% 72%,68% 77%,66% 82%,34% 82%,32% 75%,22% 72%,26% 62%)}
+@media(prefers-reduced-motion:reduce){.lit .strand .gem,.milkDrop{animation:none}}
+.guests .talking .smile{animation:talkSmile .36s steps(1) infinite}
+@keyframes talkSmile{0%,100%{opacity:0}56%{opacity:1}}
