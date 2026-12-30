@@ -34,7 +34,7 @@ const requests=["Хочу макароны с сыром.","Хочу пюре с
 let visit=0
 try{visit=Math.max(0,parseInt(localStorage.getItem('mealVisit'),10)||0)}catch{}
 function lunch(s,tray,hint){
-  main.classList.add('meal','guests')
+  chooseMealVoice();main.classList.add('meal','guests')
   const round=visit++,exact=round%2===0,cycle=Math.floor(round/6)
   try{localStorage.setItem('mealVisit',String(visit))}catch{}
   const hero=(round+cycle)%6
@@ -67,7 +67,7 @@ function lunch(s,tray,hint){
   }
   function ask(){
     current=request();line.textContent=clean(current)
-    const phrase=exact&&eaten.size<3&&!window.speechSynthesis?tracks[3][0][orders[eaten.size]]:current
+    const phrase=current
     say(phrase,face).then(()=>{if(active&&!busy)face.className='face rest'})
   }
   stopLunch=()=>{active=false;repeatLunch=()=>{}}
@@ -92,8 +92,7 @@ function lunch(s,tray,hint){
     eaten.add(category(i))
     line.textContent=dishes[i]
     b.animate([{transform:'scale(.88)'},{transform:'scale(1)'}],270)
-    const soundName=exact?Promise.resolve():say(tracks[3][0][i])
-    await Promise.all([taste(s,face,i),soundName])
+    await taste(s,face,i)
     if(!active)return
     busy=false;ask()
     if(eaten.size===3)tray.replaceChildren(again(0))

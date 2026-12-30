@@ -288,3 +288,77 @@ main.pet #tray:has(.back:only-child){padding:0}
 @keyframes chewFood{50%{background:#963320;scale:.58 1}}
 .guests #scene .utensil{top:calc(38% + var(--offset))}
 .guests #scene .food{margin-top:var(--offset)}
+/* meadow9 */
+.pet .special{background:none}
+.special svg{width:100%;height:100%}
+#scene .kit svg.whisk{inset:0;pointer-events:none;fill:none;stroke:#fff6df;stroke-width:.65;stroke-linecap:round;filter:drop-shadow(0 .6px .5px #743813)}
+.kit:is(.asleep,.wave,.run,.tummy,.fever,.sad) .whisk{display:none}
+.pet .dots:has(.hearts){left:50%;translate:-50%;width:57%;padding:5px}
+.hearts{display:block;background:#f1d1ce;border-radius:20px;position:relative;height:20px}
+.hearts:after{content:'♥';position:absolute;right:0;top:50%;translate:25% -50%;font-size:33px;color:#f13969;-webkit-text-stroke:2px white}
+.hearts b{display:block;background:linear-gradient(#ff95ac,#fd416e);height:100%;border-radius:20px;transition:width .14s}
+.kit .cream{aspect-ratio:.82;rotate:43deg;border-radius:12% 65% 60% 65%;background:radial-gradient(circle at 32% 60%,white 9%,#fffef1 25%,#f7eee3 55%,#bec2c6 80%);box-shadow:inset 2px 2px 2px #fff,2px 2px 3px #672f2388;scale:.82}
+.kit .cream:after{content:'';position:absolute;background:white;inset:60% -44% 10% 108%;border-radius:50%;box-shadow:1px 2px 2px #66341266}
+.pet .lump{background:radial-gradient(ellipse at 40% 20%,#ac6232,#632b14 74%);border-radius:50% 45% 35% 35%;aspect-ratio:1.8;box-shadow:0 3px 3px #4e27166b}
+.pet .lump:before,.pet .lump:after{content:'';position:absolute;inset:-39% 12% 45%;border-radius:50%;background:inherit}
+.pet .lump:after{inset:-86% 26% 92%;border-radius:50% 12% 50% 50%;rotate:-17deg}
+.kit .mud{background:radial-gradient(ellipse at 35% 24%,#ae7448,#754127 66%,#5b3019);border-radius:70% 38% 51% 37%;box-shadow:0 2px 2px #70351e50;opacity:.94;scale:.76;rotate:-23deg}
+.kit .mud:nth-child(odd){rotate:35deg;scale:.84}
+.kit .mud:before,.kit .mud:after{content:'';position:absolute;inset:22% 58% 22% -21%;background:inherit;border-radius:60% 40% 70% 47%;box-shadow:16px -15px 0 -5px #905435,4px 27px 0 -9px #814424}
+.kit .mud:after{inset:47% -15% 12% 66%;box-shadow:7px -26px 0 -7px #713c24,-6px 19px 0 -5px #794124}
+.tuft{position:absolute;aspect-ratio:1;translate:-50% -50%;pointer-events:none;transition:scale .45s,opacity .4s;transform-origin:50% 88%;mask-image:linear-gradient(#000 15%,#000b 56%,transparent 96%)}
+.tuft svg{inset:0}
+.tuft.smooth{scale:1 .2;opacity:0}
+.drapes{position:absolute;top:4%;left:9%;width:55%;height:28%;border:5px solid #a56940;border-radius:12px;background:radial-gradient(circle at 56% 33%,#fffbba 8%,transparent 9%),linear-gradient(#605caa,#ffa894);overflow:hidden;touch-action:none;z-index:2}
+.drapes i{position:absolute;inset:0 auto 0 0;background:repeating-linear-gradient(90deg,#89458a,#fbabc3 12px,#c86999 22px);width:21%;transition:width .6s}
+.drapes i+i{left:auto;right:0}
+.closed i{width:51%}.night{filter:brightness(.46)}
+.lamp{position:absolute;right:13%;top:14%;width:17%;aspect-ratio:1;border-radius:50%;background:#fff5a1;box-shadow:0 0 33px 14px #ffea86;z-index:3}
+.lamp i{position:absolute;inset:17% 26% 33%;background:white;border:3px solid #df9035;border-radius:50%;box-shadow:0 14px 0 -6px #b67f54}
+body:has(.holiday){padding:0;background:#603a2a;overflow:hidden}
+body:has(.holiday) header{position:fixed;inset:calc(env(safe-area-inset-top) + 6px) 10px auto;z-index:6;pointer-events:none}
+body:has(.holiday) header button{pointer-events:auto}
+body:has(.holiday) h1{display:none}
+main.holiday{height:100dvh;position:relative;max-width:none;background:#63381e}
+.holiday #scene{position:absolute;inset:0 0 auto;width:min(100%,94dvh);height:calc(100dvh - min(18vw,95px) - 44px - env(safe-area-inset-bottom));aspect-ratio:auto;border-radius:0;box-shadow:none}
+.holiday #hint{position:absolute;bottom:calc(min(18vw,95px) + env(safe-area-inset-bottom));color:white;left:3%;width:94%;right:3%;margin:0 auto;min-height:44px;font-size:clamp(14px,3.9vw,18px)}
+.holiday #tray{position:absolute;bottom:calc(7px + env(safe-area-inset-bottom));width:98%;left:1%;max-width:none;flex-wrap:nowrap;gap:4px}
+.holiday #tray button:not(.again){width:min(15.3vw,84px);border-radius:15px}
+.holiday #tray .nextTree{font-size:clamp(13px,3.6vw,20px);color:#4b3412;background:#ffd059}
+.holiday #tray .nextTree:disabled{opacity:.85;background:#ffecca}
+.holiday #scene>.strand{height:100%;aspect-ratio:auto}
+.strand svg{position:absolute;inset:0;width:100%;height:100%}
+.strand i{background:none;box-shadow:none;filter:drop-shadow(0 0 4px var(--glow))}
+.strand i:before,.strand i:after{content:'';position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 35% 32%,white 6%,#fff9d7 13%,var(--glow) 53%,#af642d 95%)}
+.strand i:after{inset:-11% 35% 90%;background:linear-gradient(90deg,#864723,#ffda71,#ab6436);border-radius:3px}
+.design0 i:before{clip-path:polygon(50% 0,64% 32%,100% 37%,73% 61%,81% 100%,50% 81%,19% 100%,27% 61%,0 37%,36% 32%)}
+.design1 i:before{rotate:45deg;border-radius:8% 65% 62%;scale:.78}
+.design3 i:before{clip-path:polygon(50% 22%,68% 5%,87% 8%,100% 26%,96% 51%,50% 98%,4% 51%,0 26%,13% 8%,32% 5%)}
+.design4 i:before{clip-path:polygon(43% 0,57% 0,57% 35%,88% 15%,98% 29%,65% 50%,98% 71%,88% 85%,57% 65%,57% 100%,43% 100%,43% 65%,12% 85%,2% 71%,35% 50%,2% 29%,12% 15%,43% 35%)}
+.design5 i:before{border-radius:35%;box-shadow:inset 0 -3px #b57932,inset 0 3px #ffd86f}
+@media(orientation:landscape) and (max-height:600px){.holiday #scene{height:100dvh;width:100dvh;right:24%}.holiday #tray{width:22%;right:1%;left:auto;flex-wrap:wrap}.holiday #tray button:not(.again){width:min(9vw,21dvh)}.holiday #hint{right:1%;width:21%;left:auto;top:16%;bottom:auto;font-size:14px}}
+
+.shadows .fruit{position:static;animation:none}
+.shadows #scene small{z-index:4}
+.holiday #tray button{flex-shrink:0}
+.menu .tile{min-width:0}
+.menu .art{aspect-ratio:auto;height:clamp(80px,calc((100svh - 274px)/4),200px)}
+@media(min-aspect-ratio:4/3){.menu .art{height:29svh}}
+
+.paths #scene,.shadows #scene{width:min(100%,58svh);height:auto;aspect-ratio:1;margin:auto;touch-action:none}
+.paths #scene svg{touch-action:none;inset:0}
+.paths .toyArt{position:absolute;translate:-50% -50%}
+.paths #tray button{height:54px;font-size:29px}
+.paths #tray button:disabled{font-size:18px;width:92px;background:none;box-shadow:none;border:none}
+.shadows #scene span{width:70%;height:auto;transition:filter .5s}
+.shadows small{position:absolute;top:5%}
+.shade{filter:brightness(0) invert(21%) sepia(20%) saturate(1600%) hue-rotate(213deg)}
+.shadows #tray button{width:min(27vw,15svh);height:auto;aspect-ratio:1;padding:3px}
+.shadows #tray span{width:100%;height:auto}
+.shadows #tray button.again{width:170px;height:54px;font-size:20px}
+.menu .tile:nth-child(7) .art:before{background:repeating-linear-gradient(45deg,#b8dc86,#b8dc86 15px,#d0eba2 15px,#d0eba2 28px)}
+.menu .tile:nth-child(8) .art:before{background:radial-gradient(#ffeccc,#c7b5fe)}
+.menu .tile:nth-child(7) svg{position:absolute;inset:0;width:100%;height:100%}
+.menu .art{max-height:calc((100svh - 275px - env(safe-area-inset-top) - env(safe-area-inset-bottom))/4)}
+.menu{margin-top:12px;gap:10px}
+@media(min-aspect-ratio:4/3){.menu .art{max-height:29svh}}

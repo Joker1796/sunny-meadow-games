@@ -19,13 +19,18 @@ function warm(k){
   }
   return audioBuffers[k]
 }
+let mealVoice
+function chooseMealVoice(){
+ const ru=window.speechSynthesis?.getVoices().filter(v=>/^ru/i.test(v.lang)&&v.localService)||[]
+ mealVoice=ru.find(v=>/premium|enhanced|milena|katya|irina|svetlana|natural/i.test(v.name))||ru[0]||null
+}
 function speakText(t){
   return new Promise(resolve=>{
     if(!window.speechSynthesis)return resolve()
     const u=new SpeechSynthesisUtterance(t);u.lang='ru-RU';u.rate=.91
     const voices=speechSynthesis.getVoices().filter(v=>/^ru/i.test(v.lang))
     const local=voices.find(v=>v.localService)
-    if(local)u.voice=local
+    if(game===0&&mealVoice)u.voice=mealVoice;else if(local)u.voice=local
     u.onend=u.onerror=resolve;finishVoice=resolve
     speechSynthesis.speak(u)
   })
@@ -35,10 +40,13 @@ async function say(t,face){
   voice=t
   if(!sound)return
   const what=clean(t)
+  if(game===0&&mealVoice)return speakText(what)
   if(!keys.has(t)||what!==t)return speakText(what)
   const [k,i]=keys.get(t),[offset,duration]=tracks[k][1][i]
   let buffer
   try{buffer=await warm(k)}catch{}
+  if(id!==sequence)return
+  if(buffer&&ctx.state==='suspended')try{await ctx.resume()}catch{}
   if(id!==sequence)return
   if(!buffer||ctx.state!=='running')return speakText(what)
   const src=ctx.createBufferSource()
