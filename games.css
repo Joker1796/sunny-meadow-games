@@ -236,3 +236,55 @@ main.pet #tray:has(.back:only-child){padding:0}
  .kittyRoom header{height:42px}
  .kittyRoom header button{height:36px;width:36px}
 }
+.tile:nth-child(n+5) .art:before,.holiday #scene,.seek #scene{background:url(winter.webp) 0 0/200% 100% no-repeat}
+.tile:nth-child(6) .art:before,.seek #scene{background-position:100% 0}
+.tile:nth-child(n+5) .art{isolation:isolate}
+.tile .ornament,.tile .toyArt{position:absolute;translate:-50% -50%}
+.menu .tile{line-height:1.7}
+.menu .art{max-height:calc((100svh - 258px - env(safe-area-inset-top) - env(safe-area-inset-bottom))/3);min-height:78px;width:100%}
+.holiday #scene,.seek #scene{width:min(100%,56svh,680px);height:auto;aspect-ratio:1;margin:auto;border-radius:26px;touch-action:none}
+.seek #scene{width:min(100%,64svh,700px)}
+.holiday #hint,.seek #hint{margin:8px auto;display:grid;place-items:center;font-size:clamp(16px,2.5svh,22px);min-height:2.6em;line-height:1.2;max-width:510px}
+.ornament,.toyArt,.strand{position:relative;display:block;width:100%;aspect-ratio:1;pointer-events:none}
+.ornament{background:url(baubles.webp) 0 0/400% 400%;clip-path:inset(1%)}
+.toyArt{background:url(nursery.webp) 0 0/400% 300%;clip-path:inset(1.3%)}
+.holiday #tray{max-width:min(100%,51svh);margin:auto;gap:7px;touch-action:none}
+.holiday #tray button:not(.again){width:calc(25% - 6px);height:auto;aspect-ratio:1;padding:2px;touch-action:none}
+.holiday #tray button:disabled{opacity:.2;box-shadow:none}
+.holiday .lifting{opacity:.35}
+.holiday .lifted{position:fixed;z-index:9;width:min(24vw,120px);translate:-50% -68%;filter:drop-shadow(0 4px 4px #653f4855)}
+.holiday #scene>.ornament,.hiddenToy,.holiday #scene>.strand,.strand i,.flake{position:absolute}
+.holiday #scene>.ornament,.hiddenToy,.strand i{translate:-50% -50%}
+.hung{transform-origin:50% 0;animation:rock 2.8s ease-in-out infinite alternate}
+@keyframes rock{from{rotate:-6deg}to{rotate:6deg}}
+.holiday #scene>.strand{inset:0}
+.strand i{border-radius:50%;aspect-ratio:1;background:var(--glow);box-shadow:0 0 0 1px #76402488,0 0 6px var(--glow)}
+.lit .strand i,.lit .topper{animation:shine 1.1s ease infinite alternate}
+.lit .ornament.hung{animation-duration:1.15s}
+@keyframes shine{from{filter:brightness(.88)}to{filter:brightness(1.55) drop-shadow(0 0 6px #fff893);scale:1.14}}
+.flake{aspect-ratio:1;background:white;border-radius:50%;animation:snow linear infinite;pointer-events:none;opacity:.8}
+@keyframes snow{to{top:105%;translate:20px 0}}
+.holiday #scene:not(.lit) .strand,.holiday #scene:not(.lit) .flake{opacity:.18}
+.seek #scene .hiddenToy{background:none;box-shadow:none;min-width:42px;padding:0;touch-action:manipulation;filter:drop-shadow(1px 4px 2px #5a2c2844)}
+.hiddenToy .toyArt{transform-origin:50% 95%;animation:peekToy 2.4s ease-in-out infinite alternate;animation-delay:inherit}
+@keyframes peekToy{to{rotate:4deg;scale:1.035}}
+.hiddenToy.foundToy{animation:found .62s ease-in both}
+@keyframes found{45%{scale:1.25;translate:-50% -76%}100%{opacity:0;scale:.3;translate:-50% -115%}}
+.found{display:flex;width:min(100%,470px);gap:5px}
+.found>span{flex:1;aspect-ratio:1;background:#ffecd6;box-shadow:inset 0 2px 5px #b87d6166;border-radius:35%;padding:3px}
+.seek #tray .again,.holiday #tray .again{height:55px;width:auto;padding:5px 24px;font-size:21px}
+@media(prefers-reduced-motion:reduce){.hung,.lit .strand i,.lit .topper,.hiddenToy .toyArt,.flake{animation:none}}
+.guests #scene,.guests #scene:before{background:var(--portrait) var(--frame)/300% 200% no-repeat}
+.guests #scene:after{display:none}
+.guests #scene:before{inset:0;width:100%;height:100%;opacity:0;clip-path:ellipse(28% 25% at 50% 27%);transform-origin:50% 46%}
+.guests #scene.shaking:before{opacity:1;animation:refuseMeal .92s ease-in-out}
+@keyframes refuseMeal{0%,100%{transform:none}20%,64%{transform:translateX(-2%) rotate(-6deg)}42%,82%{transform:translateX(2%) rotate(6deg)}}
+.guests .smile{position:absolute;left:50.4%;top:var(--mouth);width:12%;height:6.8%;translate:-50% -50%;background:#ffcca8;border-radius:55%;box-shadow:0 0 5px 3px #ffcca8;opacity:0}
+.guests .guest3 .smile,.guests .guest4 .smile{width:14%;height:6.5%}
+.guests .smile:after{content:'';position:absolute;inset:2% 8% 30%;border-radius:50%;border-bottom:2px solid #994027}
+.guests .rest .smile,.guests .chew .smile,.guests .sip .smile{opacity:1}
+.guests .chew .smile:after{animation:chewFood .37s 3}
+.guests .sip .smile:after{inset:31%;background:#913831}
+@keyframes chewFood{50%{background:#963320;scale:.58 1}}
+.guests #scene .utensil{top:calc(38% + var(--offset))}
+.guests #scene .food{margin-top:var(--offset)}

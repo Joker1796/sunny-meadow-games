@@ -30,81 +30,80 @@ function category(i){
   return 'snack'
 }
 let stopLunch=()=>{},repeatLunch=()=>{}
-function lunch(s,tray){
-  main.classList.add('meal')
-  const types=dishes.map((_,i)=>category(i))
+const requests=["Хочу макароны с сыром.","Хочу пюре с котлеткой.","Хочу воду.","Хочу чай.","Хочу апельсиновый сок.","Хочу кашу.","Хочу пирожное.","Хочу банан.","Хочу морковку.","Хочу пиццу.","Хочу оладушки.","Хочу арбуз.","Хочу ягоды.","Хочу мороженое.","Хочу суп.","Хочу салат.","Хочу киви.","Хочу помидоры.","Хочу печенье.","Хочу апельсин.","Хочу яблоко.","Хочу вишнёвый сок.","Хочу какао.","Хочу молоко.","Хочу ягодный смузи.","Хочу блинчики с вареньем.","Хочу сырники.","Хочу салат оливье.","Хочу крабовый салат.","Хочу шашлык.","Хочу рис.","Хочу гречку.","Хочу борщ.","Хочу пельмени.","Хочу винегрет.","Хочу греческий салат.","Хочу курицу с пюре.","Хочу шоколадное пирожное.","Хочу капкейк.","Хочу эклер.","Хочу пирожное с фруктами.","Хочу грушу.","Хочу персик.","Хочу виноград.","Хочу сливы.","Хочу вишню.","Хочу клубнику.","Хочу ананас.","Хочу манго.","Хочу огурец.","Хочу сладкий перец.","Хочу кукурузу.","Хочу брокколи.","Хочу цветную капусту.","Хочу баклажан.","Хочу редис.","Хочу авокадо."]
+let visit=0
+try{visit=Math.max(0,parseInt(localStorage.getItem('mealVisit'),10)||0)}catch{}
+function lunch(s,tray,hint){
+  main.classList.add('meal','guests')
+  const round=visit++,exact=round%2===0,cycle=Math.floor(round/6)
+  try{localStorage.setItem('mealVisit',String(visit))}catch{}
+  const hero=(round+cycle)%6
+  const names=['Девочка','Мальчик','Бабушка','Дедушка','Дядя','Старший братик']
+  const choices=chooseNine()
+  const orders=['meal','drink','snack'].map(kind=>choices.find(i=>category(i)===kind))
   const eaten=new Set()
   const line=$('#hint')
   line.setAttribute('aria-live','polite')
-  s.innerHTML=`<svg class="face rest" viewBox="0 0 1254 1254" aria-hidden="true">
-  <defs>
-    <radialGradient id="skin"><stop offset="0" stop-color="#ffcca6"/><stop offset=".7" stop-color="#ffcca6"/><stop offset="1" stop-color="#ffcca6" stop-opacity="0"/></radialGradient>
-    <radialGradient id="pink"><stop stop-color="#ff7967" stop-opacity=".63"/><stop offset="1" stop-color="#ff9780" stop-opacity="0"/></radialGradient>
-  </defs>
-  <g class="blush" fill="url(#pink)"><ellipse cx="467" cy="510" rx="107" ry="75"/><ellipse cx="793" cy="510" rx="107" ry="75"/></g>
-  <g class="jaw">
-    <ellipse cx="632" cy="545" rx="105" ry="69" fill="url(#skin)"/>
-    <path class="lip" d="M586 530Q628 567 674 529" stroke="#ad503c" stroke-width="10" stroke-linecap="round" fill="none"/>
-  </g>
-  <g class="lid">
-    <ellipse cx="518" cy="411" rx="105" ry="78" fill="url(#skin)"/>
-    <ellipse cx="743" cy="410" rx="105" ry="78" fill="url(#skin)"/>
-    <path d="M470 426Q516 376 563 425 M694 425Q741 373 788 421" fill="none" stroke="#683623" stroke-width="15" stroke-linecap="round"/>
-  </g></svg>`
-  const face=s.firstChild
-  let active=true,busy=false,current=0,lastSpeech=Promise.resolve()
-  function speak(i){
-    current=i;line.textContent=clean(phrases[i])
-    lastSpeech=say(phrases[i],face).then(()=>{if(active)face.setAttribute('class','face rest')})
+  s.setAttribute('aria-label',names[hero])
+  s.classList.add('guest'+hero)
+  s.style.setProperty('--portrait',cycle%2?'url(outfits.webp)':'url(family.webp)')
+  s.style.setProperty('--frame',hero%3*50+'% '+Math.floor(hero/3)*100+'%')
+  const mouth=[43,44,44.5,40.5,39.6,39.2][hero]
+  s.style.setProperty('--mouth',mouth+'%')
+  s.style.setProperty('--offset',(mouth-43)+'%')
+  const face=document.createElement('div')
+  face.className='face rest'
+  face.innerHTML='<span class="smile"></span>'
+  s.append(face)
+  let active=true,busy=false,current=''
+  function request(){
+    if(eaten.size===3)return tracks[3][0][58]
+    if(exact)return requests[orders[eaten.size]]
+    if(!eaten.size)return phrases[0]
+    if(!eaten.has('meal'))return tracks[3][0][60]
+    if(eaten.has('snack'))return tracks[3][0][59]
+    if(eaten.has('drink'))return tracks[3][0][61]
+    return tracks[3][0][62]
+  }
+  function ask(){
+    current=request();line.textContent=clean(current)
+    const phrase=exact&&eaten.size<3&&!window.speechSynthesis?tracks[3][0][orders[eaten.size]]:current
+    say(phrase,face).then(()=>{if(active&&!busy)face.className='face rest'})
   }
   stopLunch=()=>{active=false;repeatLunch=()=>{}}
-  repeatLunch=()=>{if(!sound)hush();else if(!busy)speak(current)}
+  repeatLunch=()=>{if(!sound)hush();else if(!busy)ask()}
   line.onclick=repeatLunch
   function allowed(i){
-    if(eaten.has(types[i]))return false
+    if(exact)return orders[eaten.size]===i
+    const kind=category(i)
+    if(eaten.has(kind))return false
     if(!eaten.size)return true
-    if(!eaten.has('meal'))return types[i]==='meal'
-    return types[i]==='drink'||eaten.has('drink')||foodGroups.fruit.includes(i)
-  }
-  function response(kind){
-    if(eaten.size===3)return 7
-    if(!eaten.has('meal'))return kind==='drink'?3:11
-    if(eaten.has('snack'))return 10
-    if(eaten.has('drink'))return 16
-    return 12
+    if(!eaten.has('meal'))return kind==='meal'
+    return kind==='drink'||eaten.has('drink')||foodGroups.fruit.includes(i)
   }
   async function feed(i,b){
-    if(busy||!active)return
-    busy=true
+    if(busy||!active||eaten.size===3)return
+    busy=true;hush();face.className='face rest'
     if(!allowed(i)){
-      hush()
-      face.setAttribute('class','face rest')
       s.classList.add('shaking')
       setTimeout(()=>{s.classList.remove('shaking');busy=false},940)
       return
     }
-    if(sound&&ctx)ctx.resume()
-    b.animate([{transform:'scale(.88)'},{transform:'scale(1)'}],270)
-    if(playing&&ctx.state==='running')await lastSpeech
-    else hush()
-    if(!active)return
-    const kind=types[i]
-    eaten.add(kind)
+    eaten.add(category(i))
     line.textContent=dishes[i]
-    await taste(s,face,i)
+    b.animate([{transform:'scale(.88)'},{transform:'scale(1)'}],270)
+    const soundName=exact?Promise.resolve():say(tracks[3][0][i])
+    await Promise.all([taste(s,face,i),soundName])
     if(!active)return
-    const answer=response(kind)
-    speak(answer)
-    if(answer===7)tray.replaceChildren(again(0))
-    busy=false
+    busy=false;ask()
+    if(eaten.size===3)tray.replaceChildren(again(0))
   }
-  chooseNine().forEach(i=>{
-    const label=dishes[i]
+  choices.forEach(i=>{
     const b=document.createElement('button')
-    b.setAttribute('aria-label',label);b.append(picture(i))
+    b.setAttribute('aria-label',dishes[i]);b.append(picture(i))
     b.onclick=()=>feed(i,b);tray.append(b)
   })
-  speak(0)
+  ask()
 }
 async function taste(s,face,i){
   const wait=t=>new Promise(resolve=>setTimeout(resolve,t))
