@@ -27,10 +27,6 @@
 .harvest .fruit{position:static;height:clamp(30px,7vw,48px);animation:none}
 .pet #scene{height:min(50svh,465px);min-height:260px;background:linear-gradient(#fff2d9 73%,#f7cda5 73%);touch-action:none}
 .pet #scene:before{content:"";width:85%;height:21%;border-radius:50%;background:#ec9e994d;position:absolute;bottom:4%}
-.kit{position:absolute;bottom:5%;width:min(83%,38svh,355px);aspect-ratio:1;background:url(kit.webp) 0 0/200% 200%;touch-action:none}
-.kit.mad{background-position:100% 0;animation:nope .38s}
-.kit.asleep{background-position:0 100%}
-.kit.run{background-position:100% 100%;width:37%;left:5%;transition:left .48s linear,bottom .48s ease}
 .prop{aspect-ratio:1;display:block;background:url(toys.webp) no-repeat;background-size:400% 400%;pointer-events:none;width:100%}
 #scene>.prop{position:absolute}
 .pet #tray{gap:10px;max-width:405px;margin:auto}
@@ -80,11 +76,6 @@
 .menu .tile{line-height:clamp(38px,6svh,52px)}
 @media (min-aspect-ratio:4/3){.menu{max-width:1000px;grid-template-columns:repeat(4,1fr)}}
 .prop.care{background-image:url(care.webp);background-size:300% 300%;clip-path:inset(1%)}
-.kit.sad,.kit.tummy,.kit.fever,.kit.sprint{background-image:url(mood.webp)}
-.kit.tummy{background-position:100% 0;animation:wiggle .65s infinite alternate}
-.kit.fever{background-position:0 100%;animation:breathe 1.25s infinite alternate}
-.kit.sad{animation:breathe 2.2s infinite alternate}
-.kit.fever:after{content:"♨";font-size:38px;color:#e56659;position:absolute;top:1%;left:30%;animation:float 1s infinite alternate}
 @keyframes breathe{to{scale:1 1.025;translate:0 -3px}}
 @keyframes wiggle{to{rotate:3deg}}
 .playItem,.clump{position:absolute;background:none;box-shadow:none;aspect-ratio:1;touch-action:none;z-index:2}
@@ -130,49 +121,6 @@ dialog p{font-size:15px;font-weight:500}
 .pet #scene:before{display:none}
 .pet .dots{color:#c34876;background:#fffdf5eb;line-height:1;padding:5px 8px;border-radius:18px;font-size:20px}
 .pet .dots:empty{display:none}
-.pet #scene .kit:not(.asleep){background:none}
-.pet .kit:not(.run){bottom:8%;width:min(90%,42svh,390px)}
-.pet .kit.fever,.pet .kit.tummy,.pet .kit.sad{animation:none}
-.pet .kit.fever:after{display:none}
-.pet .kit.run{width:34%;transition:left .42s ease-out,bottom .42s cubic-bezier(.14,.67,.27,1);pointer-events:none}
-.pet #scene .kit svg{position:absolute;inset:0;overflow:visible}
-.kit.asleep svg{display:none}
-.kit.asleep{animation:breathe 2s alternate infinite}
-.kit .body{transform-origin:150px 265px;animation:kittyBreathe 3s ease-in-out infinite}
-.kit .head{transform-origin:150px 170px;animation:tilt 5s ease-in-out infinite}
-.kit .ear{transform-origin:50% 90%;transform-box:fill-box;animation:flick 4.1s ease-in-out infinite}
-.kit .tail{transform-origin:191px 248px;animation:swish 2.6s ease-in-out infinite alternate}
-.kit .eye{transform-box:fill-box;transform-origin:center;animation:blinkCat 4.7s linear infinite}
-.kit .gaze{transition:transform .15s}
-.kit .paw{transform-origin:120px 188px}
-.kit .brow,.kit .sigh,.kit .closed,.kit .heat,.kit .angry,.kit .lick,.kit .milkMark{display:none}
-.kit.sad .sigh,.kit.sad .brow,.kit.tummy .sigh,.kit.tummy .brow,.kit.fever .heat,.kit.fever .sigh,.kit.mad .angry,.kit.mad .sigh,.kit.happy .closed,.kit.eating .lick,.kit.milk .milkMark{display:inline}
-.kit.happy .eye,.kit.sad .smile,.kit.fever .smile,.kit.tummy .smile,.kit.mad .smile,.kit.eating .smile,.kit.milk:before,.kit.milk:after{display:none}
-.kit.sad .ear,.kit.mad .ear{animation:none;transform:rotate(-29deg)}
-.kit.sad .head{animation:tilt 5s infinite;translate:0 12px}
-.kit.sad .tail{animation-duration:5s}
-.kit.tummy .paw{transform:translate(-6px,22px) rotate(-69deg)}
-.kit.mad .tail{animation-duration:.26s}
-.kit.mad{animation:nope .38s}
-.kit.eating .head{animation:nom .41s 3}
-.kit.happy .head{animation:cuddle .85s alternate infinite}
-.kit.fever .head{animation:shiver .14s infinite alternate;translate:0 18px}
-.kit.fever .eye{animation:none;transform:scaleY(.55)}
-.kit.sprint .paw{animation:strides .24s ease-in-out alternate infinite}
-.kit.sprint .mirror .paw{animation-delay:-.24s}
-.kit.run:not(.sprint) .paw{transform:rotate(132deg)}
-.kit.run:not(.sprint) .head{animation:none;transform:rotate(10deg)}
-.kit.run:not(.sprint) .body{animation:none}
-.kit .tail,.kit .head,.kit .body,.kit .ear,.kit .paw{transition:transform .3s}
-@keyframes blinkCat{0%,44%,48%,94%,98%,100%{transform:scaleY(1)}46%,96%{transform:scaleY(.04)}}
-@keyframes tilt{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg)}}
-@keyframes kittyBreathe{50%{transform:scale(1.01,1.035)}}
-@keyframes swish{0%{transform:rotate(9deg)}100%{transform:rotate(32deg)}}
-@keyframes flick{0%,64%,74%,100%{transform:rotate(0)}68%{transform:rotate(-11deg)}}
-@keyframes nom{50%{transform:translateY(14px) rotate(3deg)}}
-@keyframes cuddle{to{transform:translateY(-6px) rotate(8deg)}}
-@keyframes shiver{to{transform:translateX(2px)}}
-@keyframes strides{from{transform:rotate(-43deg)}to{transform:rotate(45deg)}}
 .droplet{position:absolute;pointer-events:none;z-index:4;font-size:26px;color:#ef5184;text-shadow:0 1px 3px white;animation:drift .95s ease-out forwards}
 @keyframes drift{to{translate:0 -78px;rotate:20deg;opacity:0}}
 .pet #scene>.foam{position:absolute;pointer-events:none;border-radius:50%;width:14%;aspect-ratio:1;background:radial-gradient(circle at 30% 26%,white 8%,#e0fcffbf 36%,#96e5ffad 60%,white 68%);animation:float .9s ease-in-out infinite alternate}
@@ -181,7 +129,7 @@ dialog p{font-size:15px;font-weight:500}
 .pet #scene .wish{width:19%;right:3%;top:3%}
 .colors #tray button.again{width:auto;min-width:158px;height:auto;font-size:20px;padding:12px 24px}
 #hello{overflow-wrap:anywhere}
-.pet #scene .kit.asleep{bottom:10%}
+
 .pet #tray button:disabled{opacity:.55}
 .colors .choices button{min-width:0;min-height:0;position:relative}
 .colors .choices{align-items:center;justify-items:center}
@@ -193,3 +141,50 @@ dialog p{font-size:15px;font-weight:500}
 @keyframes sparkle{from{scale:.55;rotate:-12deg}to{scale:1.1;rotate:12deg}}
 @media(max-height:720px){.colors #scene{height:51svh}.colors #hint{margin:8px auto}.colors #scene article{max-width:39svh}}
 @media(prefers-reduced-motion:reduce){.kit *,.wild,.wild:before,.wild:after{animation:none!important}}
+.kit{position:absolute;bottom:7%;width:min(84%,41svh,380px);aspect-ratio:1;touch-action:none}
+.kit .coat,.kit .blink{display:block;position:absolute;inset:0;background:url(kit.webp) 0 0/200% 200% no-repeat;pointer-events:none}
+.kit .coat{transform-origin:50% 89%;animation:inhale 3.4s ease-in-out infinite;rotate:var(--lean,0deg);transition:rotate .28s}
+.kit .shadow{position:absolute;bottom:5%;left:15%;width:70%;height:9%;border-radius:100%;background:#76412536;filter:blur(4px)}
+.kit .blink{background-image:url(purr.webp);opacity:0;clip-path:ellipse(27% 10% at 53% 32%);animation:eyelids 5.2s infinite}
+@keyframes eyelids{0%,40%,45%,91%,96%,100%{opacity:0}41%,44%,92%,95%{opacity:1}}
+@keyframes inhale{0%,100%{translate:0 0}50%{translate:0 -1.2%}}
+.kit:is(.sad,.mad,.tummy,.eating,.asleep,.fever,.run,.happy,.wave) .blink{display:none}
+.kit.sad .coat,.kit.tummy .coat,.kit.fever .coat,.kit.sprint .coat{background-image:url(mood.webp)}
+.kit.sad .coat{animation:droop 4s ease-in-out infinite}
+@keyframes droop{0%,100%{translate:0 -1%}40%{translate:0 1%;transform:rotate(-3deg)}70%{transform:rotate(2deg)}}
+.kit.mad .coat{background-position:100% 0;animation:nope .34s 2}
+.kit.tummy .coat{background-position:100% 0;animation:wiggle .68s ease infinite alternate}
+.kit.fever .coat{background-position:0 100%;animation:chills .24s infinite alternate}
+.kit.fever:after{content:"♨";position:absolute;color:#cf5339;top:6%;left:30%;font-size:32px;animation:float 1.4s infinite alternate}
+@keyframes chills{to{translate:1.7px 1px}}
+.kit.asleep .coat{background-position:0 100%;animation:inhale 3.2s ease-in-out infinite}
+.kit.asleep:after{content:"z Z";position:absolute;color:white;top:10%;left:20%;text-shadow:1px 2px 5px #825d91;font-size:24px;animation:snooze 2s infinite}
+@keyframes snooze{from{translate:0 10px;opacity:0}40%{opacity:1}to{translate:15px -25px;opacity:0}}
+.kit.run{left:4%;width:34%;pointer-events:none;transition:left .44s ease-in-out,bottom .45s cubic-bezier(.22,.65,.35,1)}
+.kit.run .coat{rotate:0deg;background-position:100% 100%;animation:none}
+.kit.run.sprint .coat{animation:running .17s ease-in-out infinite alternate}
+.kit.run.jump .shadow{display:none}
+.kit.run.jump .coat{animation:spring .76s ease both}
+.kit.ready .coat,.kit.wave .coat,.kit.happy .coat,.kit.eating .coat{background-image:url(purr.webp)}
+.kit.ready .coat{animation:stalk .82s infinite alternate}
+.kit.wave .coat{background-position:0 100%;animation:hello .8s ease}
+.kit.happy .coat{background-position:0 0;animation:snuggle .9s ease}
+.kit.eating .coat{background-position:100% 0;animation:lick .39s ease 3}
+@keyframes hello{25%{transform:rotate(-7deg)}60%{transform:rotate(5deg)}}
+@keyframes snuggle{30%{translate:0 -4%;transform:rotate(5deg)}75%{transform:rotate(-3deg)}}
+@keyframes lick{45%{translate:0 3%;transform:rotate(2deg)}}
+@keyframes running{from{translate:0 2%;transform:rotate(5deg)}to{translate:0 -5%;transform:rotate(-6deg)}}
+@keyframes stalk{to{translate:-2% -2%;transform:rotate(-3deg)}}
+@keyframes spring{0%{transform:rotate(-18deg)}45%{transform:rotate(4deg)}100%{transform:rotate(22deg)}}
+#scene .kit.milk:after,#scene .kit.milk:before{z-index:1;top:39%}
+.meal #scene:before,.meal #scene:after{content:"";position:absolute;top:0;left:7%;width:86%;height:54%;background:url(turn.webp) center/100% 100% no-repeat;pointer-events:none;opacity:0;transform-origin:50% 92%}
+.meal #scene:after{transform:scaleX(-1)}
+.meal #scene.shaking .face{visibility:hidden}
+.meal #scene.shaking:before{animation:leftNo .94s linear}
+.meal #scene.shaking:after{animation:rightNo .94s linear}
+@keyframes leftNo{0%,48%,100%{opacity:0}6%,43%{opacity:1}24%{opacity:1;transform:rotate(-4deg)}}
+@keyframes rightNo{0%,43%,100%{opacity:0}48%,94%{opacity:1}70%{opacity:1;transform:scaleX(-1) rotate(-4deg)}}
+.colors .choices button{background:#ffffffd9;overflow:hidden}
+.colors .choices svg{animation:showToy .4s cubic-bezier(.18,.75,.4,1.32)}
+@keyframes showToy{from{opacity:.35;translate:0 13%;scale:.83}to{opacity:1;translate:0 0;scale:1}}
+@media(prefers-reduced-motion:reduce){.kit .coat,.kit .blink,.colors .choices svg{animation:none!important}}

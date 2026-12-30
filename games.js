@@ -1,14 +1,14 @@
-const dishes=['Макароны с сыром','Пюре с котлеткой','Вода','Чай','Апельсиновый сок','Каша','Пирожное','Банан','Морковка','Пицца','Оладушки','Арбуз','Ягоды','Мороженое','Суп','Салат','Киви','Помидоры','Печенье','Апельсин','Яблоко','Вишнёвый сок','Какао','Молоко','Ягодный смузи']
+const dishes=['Макароны с сыром','Пюре с котлеткой','Вода','Чай','Апельсиновый сок','Каша','Пирожное','Банан','Морковка','Пицца','Оладушки','Арбуз','Ягоды','Мороженое','Суп','Салат','Киви','Помидоры','Печенье','Апельсин','Яблоко','Вишнёвый сок','Какао','Молоко','Ягодный смузи',"Блинчики с вареньем","Сырники","Салат оливье","Крабовый салат","Шашлык","Рис","Гречка","Борщ","Пельмени","Винегрет","Греческий салат","Курица с пюре","Шоколадное пирожное","Капкейк","Эклер","Пирожное с фруктами","Груша","Персик","Виноград","Сливы","Вишня","Клубника","Ананас","Манго","Огурец","Сладкий перец","Кукуруза","Брокколи","Цветная капуста","Баклажан","Редис","Авокадо"]
 const produce=['Апельсин','Банан','Клубника','Морковка','Огурец','Яблоко','Груша','Виноград','Арбуз']
 function picture(i,fruit=false){
   const el=document.createElement('span')
   el.className=fruit?'fruit':'food'
   if(!fruit&&i>=9){
-    const k=i-9
-    el.style.backgroundImage='url(extra.webp)'
+    const k=(i-9)%16
+    el.style.backgroundImage=i<25?'url(extra.webp)':i<41?'url(menu.webp)':'url(fresh.webp)'
     el.style.backgroundSize='400% 400%'
     el.style.backgroundPosition=(k%4)*100/3+'% '+Math.floor(k/4)*100/3+'%'
-    el.style.clipPath='inset(1%)'
+    el.style.clipPath=i>=25?'inset(1.3% 1%)':'inset(1%)'
     el.setAttribute('aria-hidden','true')
     return el
   }
@@ -124,7 +124,7 @@ function kitten(s,tray,hint){
   }
   function reset(){
     stamp++;s.onpointermove=null;s.onpointerdown=null;clearTimeout(timer);s.className='';s.replaceChildren();tray.replaceChildren()
-    cat=document.createElement('div');cat.className='kit';cat.innerHTML=drawKitty();s.append(cat)
+    cat=document.createElement('div');cat.className='kit';cat.innerHTML=drawKitty();s.append(cat);cat.onpointerleave=()=>cat.style.setProperty('--lean','0deg')
     step=0;lock=false
     dots=document.createElement('span');dots.className='dots';s.append(dots)
   }
@@ -140,7 +140,7 @@ function kitten(s,tray,hint){
     wish.onclick=()=>choose(wishes[need]);s.append(wish)
     }
     wishes.forEach((i,j)=>{if(need!==0&&j===need)button(i,()=>choose(i)).className='want';else button(i,()=>choose(i))})
-    cat.onclick=()=>{if(task===0){sparkle(s,60,23,'?');cat.animate([{rotate:'0deg'},{rotate:'-6deg'},{rotate:'0deg'}],560)}else delight()}
+    cat.onclick=()=>{if(task===0){sparkle(s,60,23,'?');cat.animate([{rotate:'0deg'},{rotate:'-6deg'},{rotate:'0deg'}],560)}else if(task===16||task===14)hint(words[need]);else{cat.classList.add('wave');sparkle(s,70,27);later(()=>cat.classList.remove('wave'),850)}}
     hint(words[need])
   }
   function back(){
@@ -242,12 +242,14 @@ function kitten(s,tray,hint){
   }
   function field(text,max){
     reset();back();s.className='outside';hint(text);progress(max)
-    cat.className='kit run sprint'
+    cat.className='kit run ready'
   }
   function moveKit(x,y,jump=false){
     const right=x>cat.offsetLeft/s.clientWidth*100+16
     cat.style.transform=right?'none':'scaleX(-1)'
-    cat.className='kit run'+(jump?'':' sprint')
+    cat.className='kit run'+(jump?' jump':' sprint')
+    const moment=performance.now();cat.lastMove=moment
+    later(()=>{if(moment===cat.lastMove)cat.className='kit run ready'},jump?850:470)
     cat.style.left=Math.max(0,Math.min(63,x-(right?28:9)))+'%'
     cat.style.bottom=Math.min(64,Math.max(5,100-y-20))+'%'
   }
@@ -271,13 +273,13 @@ function kitten(s,tray,hint){
       const height=Math.min(59,Math.max(32,power))
       const from=b.offsetLeft/s.clientWidth*100
       const to=end-12.5
-      cat.animate([{scale:'1'},{scale:'1.1 .77'},{scale:'1'}],240);const a=b.animate([
+      const a=b.animate([
         {left:from+'%',top:'68%',transform:'rotate(0)',easing:'ease-out'},
         {left:to+'%',top:68-height+'%',transform:'rotate(220deg)',offset:.49,easing:'ease-in'},
         {left:to+'%',top:'68%',transform:'rotate(340deg)',offset:.85},
         {left:to+'%',top:'61%',offset:.92},
         {left:to+'%',top:'68%'}],{duration:1180,fill:'forwards'})
-      moveKit(end,84-height,true);ping(410)
+      later(()=>moveKit(end,84-height,true),105);ping(410)
       timer=setTimeout(()=>{
         ping(780);progressAfter()
         cat.style.bottom='5%'
@@ -457,6 +459,7 @@ function kitten(s,tray,hint){
   function choose(i){
     reset()
     if(i===0){
+      cat.classList.add('wave');later(()=>cat.classList.remove('wave'),1080)
       hint('Во что поиграем?')
       for(let j=0;j<3;j++)button(j,[ball,mouse,butterfly][j])
       back()

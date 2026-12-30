@@ -1,10 +1,10 @@
 const phrases=[11,17,18,12,13,16,19,14,15,19,16,12,17,18,19,19,19,18,19].map(i=>tracks[0][0][i])
 const foodGroups={
-  meal:[0,1,5,9,10,14,15],
+  meal:[0,1,5,9,10,14,15,25,26,27,28,29,30,31,32,33,34,35,36],
   drink:[2,3,4,21,22,23,24],
-  fruit:[7,11,12,16,19,20],
-  treat:[6,13,18],
-  vegetable:[8,17]
+  fruit:[7,11,12,16,19,20,41,42,43,44,45,46,47,48],
+  treat:[6,13,18,37,38,39,40],
+  vegetable:[8,17,49,50,51,52,53,54,55,56]
 }
 function mix(list){
   const copy=list.slice()
@@ -66,36 +66,34 @@ function lunch(s,tray){
     if(!eaten.has('meal'))return types[i]==='meal'
     return types[i]==='drink'||eaten.has('drink')||foodGroups.fruit.includes(i)
   }
-  function response(kind,accepted){
+  function response(kind){
     if(eaten.size===3)return 7
-    if(!eaten.has('meal')){
-      if(!accepted)return kind==='drink'&&eaten.has('drink')?4:8
-      return kind==='drink'?3:11
-    }
+    if(!eaten.has('meal'))return kind==='drink'?3:11
     if(eaten.has('snack'))return 10
-    if(eaten.has('drink'))return !accepted&&kind==='drink'?15:16
-    return accepted?12:kind==='snack'?17:13
+    if(eaten.has('drink'))return 16
+    return 12
   }
   async function feed(i,b){
     if(busy||!active)return
     busy=true
+    if(!allowed(i)){
+      hush()
+      face.setAttribute('class','face rest')
+      s.classList.add('shaking')
+      setTimeout(()=>{s.classList.remove('shaking');busy=false},940)
+      return
+    }
     if(sound&&ctx)ctx.resume()
-    const ok=allowed(i)
-    const kind=types[i]
-    if(ok)b.animate([{transform:'scale(.88)'},{transform:'scale(1)'}],270)
-    else b.animate([{transform:'rotate(-6deg)'},{transform:'rotate(6deg)'},{transform:'none'}],350)
-    // Let the current spoken sentence finish before the next bite.
+    b.animate([{transform:'scale(.88)'},{transform:'scale(1)'}],270)
     if(playing&&ctx.state==='running')await lastSpeech
     else hush()
     if(!active)return
-    if(ok){
-      eaten.add(kind)
-      line.textContent=dishes[i]
-      await taste(s,face,i)
-      if(!active)return
-      
-    }
-    const answer=response(kind,ok)
+    const kind=types[i]
+    eaten.add(kind)
+    line.textContent=dishes[i]
+    await taste(s,face,i)
+    if(!active)return
+    const answer=response(kind)
     speak(answer)
     if(answer===7)tray.replaceChildren(again(0))
     busy=false
@@ -113,7 +111,7 @@ async function taste(s,face,i){
   const pose=name=>face.setAttribute('class','face '+name)
   const food=picture(i)
   const drink=category(i)==='drink'
-  const snack=[7,8,9,11,13,16,17,18,19,20].includes(i)
+  const snack=[7,8,9,11,13,16,17,18,19,20,38,39,40].includes(i)||i>=41
   const motion=(el,frames,ms)=>el.animate(frames,{duration:ms,fill:'both',easing:'ease-in-out'})
   s.append(food)
   if(drink||snack){
@@ -130,7 +128,7 @@ async function taste(s,face,i){
     const spoon=document.createElementNS('http://www.w3.org/2000/svg','svg')
     spoon.setAttribute('viewBox','0 0 560 240')
     spoon.setAttribute('class','utensil')
-    const bite=({0:'#fbbc3e',1:'#f4d598',5:'#edceae',6:'#ff98a3',12:'#cb4957',14:'#ffbe47',15:'#97c853'})[i]||'#e8af68'
+    const bite=({0:'#fbbc3e',1:'#f4d598',5:'#edceae',6:'#ff98a3',12:'#cb4957',14:'#ffbe47',15:'#97c853',25:'#e69440',26:'#ffd57f',27:'#d0ce87',28:'#ff997d',29:'#a6532c',30:'#fff6e1',31:'#a66e45',32:'#c42738',33:'#f5d5a3',34:'#ac2047',35:'#8fbc44',36:'#f6bc6a',37:'#894229'})[i]||'#e8af68'
     spoon.innerHTML=`<defs><linearGradient id="metal" x2="0" y2="1"><stop stop-color="#9db7c9"/><stop offset=".45" stop-color="white"/><stop offset="1" stop-color="#8095ad"/></linearGradient></defs>
     <path d="M110 62L478 168Q541 183 520 218Q502 243 459 218L109 86Z" fill="url(#metal)" stroke="#73879d" stroke-width="4"/>
     <path d="M200 95L485 172Q535 185 513 215Q502 230 459 209L198 113Z" fill="#75d5c6"/>
