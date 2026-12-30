@@ -43,16 +43,16 @@ function bubbles(s,hint){
     finished=true;clearTimeout(timer)
     const card=document.createElement('div')
     card.className='result'
-    const msg='Ты лопнула '+plural(count,'пузырёк','пузырька','пузырьков')+' и собрала '+plural(collected.length,'плод','плода','плодов')+'!'
+    const msg=(profile.sex==='boy'?'Ты лопнул ':profile.sex==='girl'?'Ты лопнула ':'Пузырьки — ')+plural(count,'пузырёк','пузырька','пузырьков')+(profile.sex==='boy'?' и собрал ':profile.sex==='girl'?' и собрала ':' · Урожай — ')+plural(collected.length,'плод','плода','плодов')+'!'
     card.innerHTML='<strong>Молодец, Вероника!</strong><p>'+msg+'</p><small>Фрукты и овощи</small><div class="harvest"></div>'
-    for(const i of new Set(collected)) card.lastChild.append(picture(i,true))
+    card.querySelector('strong').textContent=clean('Молодец, Вероника!');for(const i of new Set(collected)) card.lastChild.append(picture(i,true))
     card.append(again(1));s.replaceChildren(card)
-    $('#hint').textContent='Послушать результат'
-    say('Молодец, Вероника! '+msg)
+    $('#hint').textContent='Послушать ещё раз'
+    say(profile.sex==='girl'&&count?tracks[0][0][2]:tracks[0][0][51])
   }
   function spawn(){
     const b=document.createElement('button'),w=s.clientWidth
-    const size=Math.round(Math.min(w*.29,128)*(.64+.36*Math.random()))
+    const size=Math.round(Math.min(w*.29,128)*(profile.age<4?.82+.18*Math.random():.62+.38*Math.random()))
     const x=(lane+.5)*w/3-size/2
     lane=(lane+1)%3
     b.className='bubble';b.setAttribute('aria-label','Пузырёк')
@@ -82,16 +82,28 @@ function bubbles(s,hint){
     if(now>=next){spawn();next=now+680}
     timer=setTimeout(tick,Math.min(80,end-now))
   }
-  hint('Лопай пузырьки и собирай урожай!')
+  hint(tracks[0][0][1])
   tick()
 }
 let need=0
 function kitten(s,tray,hint){
   main.classList.add('pet')
   const wishes=[0,4,16,3,10,12,14,8]
-  const words=['Как поднять настроение котику?','Я хочу кушать!','Хочу в туалет!','Погладь меня!','Хочу гулять!','Хочу купаться!','Котик заболел. Как ему помочь?','Хочу спать!']
+  const words=tracks[0][0].slice(20,28)
   const labels=['Мячик','Мышка','Бабочка','Погладить','Корм','Ложка с кормом','Молочко','Салфетка','Лежанка','Луна','Гулять','Цветочек','Ванна','Губка','Доктор','Вылечить животик','Туалет','Совок','Наполнитель','Градусник','Вода','Плед','Позвать доктора','Подушка','Норка']
-  let cat,step,dots,lock
+  let cat,step,dots,lock,stamp=0
+  const lines=tracks[0][0],screen=hint
+  const signals={'Погладь меня сверху вниз.':33,'Фыр-р! Гладь от ушек вниз, пожалуйста.':34,'Мур-мур! Ещё!':35,'Покорми меня с ложечки!':36,'Вкусно! Ещё ложечку!':37,'Теперь дай мне молочка для котят.':38,'Вытри мне усики салфеткой.':39,'Спасибо! Усики чистые!':55,'Подбрось мячик пальчиком вверх!':29,'Где мышка? Поймай её, пока она не спряталась!':30,'Проведи бабочку к цветку!':31,'Теперь коснись цветка!':31,'Веди котика пальчиком от цветка к цветку!':32,'Ура! Как высоко я прыгаю!':53,'Нашли мышку!':profile.sex==='girl'?52:51,'Бабочки нашли цветочки!':51,'Как хорошо на полянке!':51,'Котику жарко. Давай измерим температуру.':43,'Доктор осмотрел котика. Дай ему водички.':45,'Теперь уложи котика в кроватку.':46,'Котик отдохнул. Ему уже лучше!':54,'Лоток чистый. Спасибо!':55,'Выключи свет, пожалуйста.':47,'Помой меня губкой!':49,'Теперь вытри меня!':50,'Я чистый и пушистый!':55}
+  hint=t=>{if(t==='Котик отдыхает…'){$('#hint').textContent=t;return}screen(lines[signals[t]]||t)}
+  const observe=e=>{if(cat?.isConnected)watchCat(s,cat,e.clientX,e.clientY)}
+  main.addEventListener('pointermove',observe)
+  main.addEventListener('pointerdown',observe)
+  petCleanup=()=>{stamp++;main.removeEventListener('pointermove',observe);main.removeEventListener('pointerdown',observe);petCleanup=()=>{}}
+  function later(fn,ms){const id=stamp;setTimeout(()=>{if(stamp===id&&s.isConnected)fn()},ms)}
+  function delight(){
+    cat.classList.add('happy');sparkle(s,65,38)
+    later(()=>cat.classList.remove('happy'),950)
+  }
   function prop(i){
     const p=document.createElement('span')
     if(i>=16){
@@ -111,8 +123,8 @@ function kitten(s,tray,hint){
     tray.append(b);return b
   }
   function reset(){
-    s.onpointermove=null;clearTimeout(timer);s.className='';s.replaceChildren();tray.replaceChildren()
-    cat=document.createElement('div');cat.className='kit';s.append(cat)
+    stamp++;s.onpointermove=null;s.onpointerdown=null;clearTimeout(timer);s.className='';s.replaceChildren();tray.replaceChildren()
+    cat=document.createElement('div');cat.className='kit';cat.innerHTML=drawKitty();s.append(cat)
     step=0;lock=false
     dots=document.createElement('span');dots.className='dots';s.append(dots)
   }
@@ -128,6 +140,7 @@ function kitten(s,tray,hint){
     wish.onclick=()=>choose(wishes[need]);s.append(wish)
     }
     wishes.forEach((i,j)=>{if(need!==0&&j===need)button(i,()=>choose(i)).className='want';else button(i,()=>choose(i))})
+    cat.onclick=()=>{if(task===0){sparkle(s,60,23,'?');cat.animate([{rotate:'0deg'},{rotate:'-6deg'},{rotate:'0deg'}],560)}else delight()}
     hint(words[need])
   }
   function back(){
@@ -137,8 +150,8 @@ function kitten(s,tray,hint){
     lock=true;need=(need+1)%wishes.length
     cat.onpointerdown=cat.onpointerup=cat.onpointermove=null
     tray.replaceChildren();back();dots.textContent=''
-    hint(msg);ping(670)
-    timer=setTimeout(menu,2900)
+    if(!cat.classList.contains('asleep'))delight();hint(msg);ping(670)
+    timer=setTimeout(menu,3600)
   }
   function progress(max){
     dots.textContent='●'.repeat(step)+'○'.repeat(max-step)
@@ -167,7 +180,7 @@ function kitten(s,tray,hint){
         cat.className='kit mad';hint('Фыр-р! Гладь от ушек вниз, пожалуйста.')
         timer=setTimeout(()=>cat.className='kit',1600)
       }else{
-        cat.className='kit';joy('💕');step++;progress(3)
+        cat.className='kit';delight();ping();step++;progress(3)
         if(step===3){guide.remove();done('Мур-мур! Как приятно!')}
         else hint('Мур-мур! Ещё!')
       }
@@ -176,14 +189,36 @@ function kitten(s,tray,hint){
   }
   function tool(i,fn){
     tray.replaceChildren()
-    button(i,()=>{if(!lock)fn()});back()
+    const item=button(i,()=>{if(!lock)fn()});back()
+    let ghost,first
+    item.onpointerdown=e=>{
+      if(lock||!e.isPrimary)return
+      first=e.clientY;item.setPointerCapture(e.pointerId)
+    }
+    item.onpointermove=e=>{
+      if(first==null||lock)return
+      if(!ghost&&first-e.clientY<8)return
+      if(!ghost){ghost=prop(i);ghost.classList.add('dragprop');s.append(ghost)}
+      const r=s.getBoundingClientRect()
+      ghost.style.left=e.clientX-r.left-ghost.offsetWidth/2+'px'
+      ghost.style.top=e.clientY-r.top-ghost.offsetWidth/2+'px'
+    }
+    item.onpointerup=e=>{
+      first=null
+      if(!ghost)return
+      ghost.remove();ghost=null;item.onclick=null
+      const r=s.getBoundingClientRect()
+      if(!lock&&e.clientY>r.top&&e.clientY<r.bottom&&e.clientX>r.left&&e.clientX<r.right)fn()
+      later(()=>{item.onclick=()=>{if(!lock)fn()}},300)
+    }
+    item.onpointercancel=()=>{ghost?.remove();first=null;ghost=null}
   }
   function serve(){
     hint('Покорми меня с ложечки!');progress(3)
     const bowl=place(4,6,72,25)
     tool(5,()=>{
       lock=true;ping()
-      const spoon=place(5,12,69,33)
+      const spoon=place(5,12,69,33);later(()=>{cat.classList.add('eating');bowl.style.transform='scale('+(1-step*.17)+')'},380);later(()=>cat.classList.remove('eating'),1150)
       const r=cat.getBoundingClientRect(),a=s.getBoundingClientRect()
       const anim=spoon.animate([{transform:'translate(0,0)'},{transform:'translate('+(r.left-a.left+r.width*.54-a.width*.20)+'px,'+(r.top-a.top+r.height*.43-a.height*.69-a.width*.18)+'px)'}],{duration:700,fill:'forwards'})
       timer=setTimeout(()=>{
@@ -191,11 +226,11 @@ function kitten(s,tray,hint){
         if(step<3)return hint('Вкусно! Ещё ложечку!')
         bowl.remove();dots.textContent='';hint('Теперь дай мне молочка для котят.')
         tool(6,()=>{
-          const milk=place(6,32,70,36);ping();cat.classList.add('milk')
-          hint('Вытри мне усики салфеткой.')
+          const milk=place(6,32,70,36);ping();cat.classList.add('milk','eating');later(()=>cat.classList.remove('eating'),1200)
+          hint('Вытри мне усики салфеткой.');gesture((x,y)=>{if(Math.abs(x)>18)tray.firstChild.click()})
           tool(7,()=>{
             lock=true
-            const cloth=place(7,37,35,26)
+            cat.onpointerup=null;const cloth=place(7,37,35,26)
             const c=cat.getBoundingClientRect(),box=s.getBoundingClientRect()
             cloth.style.top=c.top-box.top+c.width*.45-box.width*.13+'px'
             cloth.animate([{transform:'translateX(-45%)'},{transform:'translateX(60%)'},{transform:'translateX(-45%)'}],{duration:1050})
@@ -236,7 +271,7 @@ function kitten(s,tray,hint){
       const height=Math.min(59,Math.max(32,power))
       const from=b.offsetLeft/s.clientWidth*100
       const to=end-12.5
-      const a=b.animate([
+      cat.animate([{scale:'1'},{scale:'1.1 .77'},{scale:'1'}],240);const a=b.animate([
         {left:from+'%',top:'68%',transform:'rotate(0)',easing:'ease-out'},
         {left:to+'%',top:68-height+'%',transform:'rotate(220deg)',offset:.49,easing:'ease-in'},
         {left:to+'%',top:'68%',transform:'rotate(340deg)',offset:.85},
@@ -273,10 +308,10 @@ function kitten(s,tray,hint){
     cat.style.width='29%'
     let last=-1
     function peek(){
-      const k=(last+1+Math.floor(Math.random()*2))%3
+      const k=last<0?Math.floor(Math.random()*3):(last+1+Math.floor(Math.random()*2))%3
       last=k
       const [x,y]=holes[k],b=touch(1,x,y,30)
-      b.classList.add('peek')
+      b.classList.add('peek');const r=b.getBoundingClientRect();watchCat(s,cat,r.left,r.top)
       b.onclick=()=>{
         if(lock||!b.isConnected)return
         clearTimeout(timer);lock=true;b.remove();moveKit(x+15,y+19)
@@ -289,6 +324,8 @@ function kitten(s,tray,hint){
   }
   function butterfly(){
     field('Проведи бабочку к цветку!',3)
+    let traced=0
+    function sparkleTrail(e){if(performance.now()-traced<125)return;traced=performance.now();const r=s.getBoundingClientRect();sparkle(s,100*(e.clientX-r.left)/r.width,100*(e.clientY-r.top)/r.height,'✦')}
     function fly(){
       const left=step%2===0
       const x=left?7:67, y=left?52:20
@@ -299,7 +336,7 @@ function kitten(s,tray,hint){
       function drag(e){
         if(!held||lock)return
         const rect=s.getBoundingClientRect()
-        const cx=Math.min(87,Math.max(13,(e.clientX-rect.left)/rect.width*100))
+        sparkleTrail(e);const cx=Math.min(87,Math.max(13,(e.clientX-rect.left)/rect.width*100))
         const cy=Math.min(85,Math.max(12,(e.clientY-rect.top)/rect.height*100))
         bug.style.left=cx-12+'%';bug.style.top=cy-12+'%'
         moveKit(cx,82)
@@ -377,7 +414,7 @@ function kitten(s,tray,hint){
       },1500)
     })
   }
-  function potty(){
+  function potty(){s.className='washroom';
     cat.className='kit tummy'
     cat.style.width='53%';cat.style.bottom='34%'
     const pan=place(16,25,60,50)
@@ -433,15 +470,22 @@ function kitten(s,tray,hint){
       tool(9,()=>{s.className='dark';cat.className='kit asleep';place(9,5,5,23);done('Сладких снов!')})
     }else if(i===14)clinic()
     else{
+      s.className='washroom';cat.style.bottom='17%'
       place(12,14,48,72)
       hint('Помой меня губкой!');progress(3)
       const wash=()=>{
         if(lock)return
         step++;progress(3);ping()
         const sponge=place(13,20+step*10,28,24)
+        delight()
+        for(let n=0;n<6;n++){
+          const p=document.createElement('i');p.className='foam'
+          p.style.left=(15+Math.random()*57)+'%';p.style.top=(42+Math.random()*26)+'%'
+          p.style.width=(7+Math.random()*11)+'%';s.append(p)
+        }
         sponge.animate([{transform:'translateX(-50%)'},{transform:'translateX(50%)'}],550)
         setTimeout(()=>sponge.remove(),550)
-        if(step===3){cat.onpointerup=null;hint('Теперь вытри меня!');tool(7,()=>{s.querySelectorAll('.prop').forEach(p=>p.remove());done('Я чистый и пушистый!')})}
+        if(step===3){cat.onpointerup=null;hint('Теперь вытри меня!');tool(7,()=>{s.querySelectorAll('.prop,.foam').forEach(p=>p.remove());cat.style.bottom='8%';done('Я чистый и пушистый!')});gesture((x,y)=>{if(Math.hypot(x,y)>25)tray.firstChild.click()})}
       }
       tool(13,wash);gesture(wash)
     }

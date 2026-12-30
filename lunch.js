@@ -1,4 +1,4 @@
-const phrases=["Вероника, угости меня!","Как вкусно! Теперь я хочу попить или съесть банан.","Нет, я уже наелась. Можно мне попить или банан?","Спасибо! А теперь я хочу кушать.","Я уже попила. Давай теперь покушаем!","Можно мне попить?","А теперь я хочу банан, морковку или пирожное.","Спасибо, Вероника! Я наелась!","Давай сначала покушаем!","Спасибо, я уже попила. Можно мне банан или морковку?","Я наелась. Дай мне, пожалуйста, попить.","Как вкусно! А теперь давай покушаем.","Как вкусно! Теперь хочется попить или съесть фрукт.","Нет, я уже наелась. Можно мне попить или какой-нибудь фрукт?","А теперь угости́ меня фруктами или ягодами!","Спасибо, я уже попила. Можно мне что-нибудь на десерт?","А теперь я хочу что-нибудь на десерт!","Давай оставим сладкое на потом. Дай мне, пожалуйста, попить.","Спасибо! Сейчас я хочу фрукт или ягодку."]
+const phrases=[11,17,18,12,13,16,19,14,15,19,16,12,17,18,19,19,19,18,19].map(i=>tracks[0][0][i])
 const foodGroups={
   meal:[0,1,5,9,10,14,15],
   drink:[2,3,4,21,22,23,24],
@@ -29,19 +29,7 @@ function category(i){
   if(foodGroups.meal.includes(i)||foodGroups.vegetable.includes(i))return 'meal'
   return 'snack'
 }
-let mealBuffer,stopLunch=()=>{},repeatLunch=()=>{}
-function prepareVoice(){
-  if(typeof lunchAudio==='undefined'||!window.AudioContext)return
-  ctx??=new AudioContext()
-  ctx.resume().catch(()=>{})
-  if(!mealBuffer){
-    const binary=atob(lunchAudio)
-    const pcm=new DataView(Uint8Array.from(binary,c=>c.charCodeAt(0)).buffer,44)
-    mealBuffer=ctx.createBuffer(1,pcm.byteLength/2,24000)
-    const samples=mealBuffer.getChannelData(0)
-    for(let i=0;i<samples.length;i++)samples[i]=pcm.getInt16(i*2,true)/32768
-  }
-}
+let stopLunch=()=>{},repeatLunch=()=>{}
 function lunch(s,tray){
   main.classList.add('meal')
   const types=dishes.map((_,i)=>category(i))
@@ -64,43 +52,13 @@ function lunch(s,tray){
     <path d="M470 426Q516 376 563 425 M694 425Q741 373 788 421" fill="none" stroke="#683623" stroke-width="15" stroke-linecap="round"/>
   </g></svg>`
   const face=s.firstChild
-  let player,frame,active=true,busy=false,current=0,lastSpeech=Promise.resolve()
-  function silence(){
-    cancelAnimationFrame(frame)
-    if(player){player.stop();player=null}
-    window.speechSynthesis?.cancel()
-    face.setAttribute('class','face rest')
-  }
+  let active=true,busy=false,current=0,lastSpeech=Promise.resolve()
   function speak(i){
-    current=i;voice=phrases[i];line.textContent=voice
-    if(!sound||!active)return
-    try{prepareVoice()}catch{}
-    if(!mealBuffer||ctx.state==='closed'){say(voice);return}
-    const [start,length]=lunchCuts[i]
-    const src=ctx.createBufferSource()
-    src.buffer=mealBuffer;src.connect(ctx.destination)
-    const at=ctx.currentTime
-    const samples=mealBuffer.getChannelData(0)
-    player=src
-    lastSpeech=new Promise(resolve=>{
-      src.onended=()=>{
-        if(player===src){player=null;cancelAnimationFrame(frame);face.setAttribute('class','face rest')}
-        resolve()
-      }
-    })
-    function lips(){
-      if(player!==src)return
-      const t=ctx.currentTime-at
-      const from=Math.floor((start+t)*24000)
-      let peak=0
-      for(let k=0;k<1400;k+=5)peak=Math.max(peak,Math.abs(samples[from+k]||0))
-      face.setAttribute('class',peak>.116?'face':'face rest')
-      frame=requestAnimationFrame(lips)
-    }
-    src.start(at,start,length);lips()
+    current=i;line.textContent=clean(phrases[i])
+    lastSpeech=say(phrases[i],face).then(()=>{if(active)face.setAttribute('class','face rest')})
   }
-  stopLunch=()=>{active=false;silence();repeatLunch=()=>{}}
-  repeatLunch=()=>{if(!sound)silence();else if(!player&&!busy)speak(current)}
+  stopLunch=()=>{active=false;repeatLunch=()=>{}}
+  repeatLunch=()=>{if(!sound)hush();else if(!busy)speak(current)}
   line.onclick=repeatLunch
   function allowed(i){
     if(eaten.has(types[i]))return false
@@ -121,14 +79,14 @@ function lunch(s,tray){
   async function feed(i,b){
     if(busy||!active)return
     busy=true
-    if(sound){try{prepareVoice()}catch{}}
+    if(sound&&ctx)ctx.resume()
     const ok=allowed(i)
     const kind=types[i]
     if(ok)b.animate([{transform:'scale(.88)'},{transform:'scale(1)'}],270)
     else b.animate([{transform:'rotate(-6deg)'},{transform:'rotate(6deg)'},{transform:'none'}],350)
     // Let the current spoken sentence finish before the next bite.
-    if(player&&ctx.state==='running')await lastSpeech
-    else if(player)silence()
+    if(playing&&ctx.state==='running')await lastSpeech
+    else hush()
     if(!active)return
     if(ok){
       eaten.add(kind)

@@ -1,6 +1,6 @@
 const root=new URL('./',self.location.href)
-const key='meadow-'+root.pathname+'-v4'
-const assets=['./','pals.webp','icon.png','girl.webp','food.webp','extra.webp','fruits.webp','kit.webp','toys.webp','mood.webp','care.webp','lunch.js','lunch-audio.js','games.js','games.css']
+const key='meadow-'+root.pathname+'-v5'
+const assets=['./','play.js','rooms.webp','zoo.webp','pals.webp','icon.png','girl.webp','food.webp','extra.webp','fruits.webp','kit.webp','toys.webp','mood.webp','care.webp','lunch.js','lunch-audio.js','games.js','games.css']
 self.addEventListener('install',e=>e.waitUntil((async()=>{
   const cache=await caches.open(key)
   await cache.addAll(assets.map(a=>new URL(a,root).href))

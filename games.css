@@ -100,3 +100,96 @@
 .pet #scene .dots{z-index:3;pointer-events:none}
 .meal #scene .nibble.extra{left:37.5%;top:39%}
 @media(max-height:690px){.meal #scene{width:35svh}.pet #scene{height:44svh}.menu{margin-top:14px}}
+header .prefs{font-size:28px;color:#83576a}
+dialog{width:min(92%,390px);border:0;border-radius:30px;background:#fff8ed;color:#633f4c;padding:20px}
+dialog::backdrop{background:#45244077}
+dialog h2{margin:4px}dialog label{display:block;text-align:left;margin-top:12px}
+dialog input,dialog select{width:100%;font:inherit;padding:10px;color:inherit;background:white;border:2px solid #eccdc4;border-radius:14px}
+dialog button{padding:11px;font-size:16px}
+dialog .listen{margin:8px 0;background:#e0f4ef}
+dialog footer{display:flex;justify-content:space-between}
+dialog p{font-size:15px;font-weight:500}
+.save{background:#bc436b;color:white}
+.colors #scene{display:flex;flex-direction:column;justify-content:center;gap:10px;background:linear-gradient(#cdefff,#e7deff);padding:14px;height:min(59svh,530px)}
+.status{display:flex;width:100%;justify-content:space-between;font-size:16px;align-items:center}
+.status>*{background:white;padding:8px;border-radius:15px}
+.colors progress{width:98%;height:12px;accent-color:#1a9476}
+.choices{flex:1;min-height:0;display:grid;grid-template-columns:repeat(var(--cols),1fr);gap:9px;width:100%;place-content:center}
+.choices button{display:grid;place-items:center;background:#fffc;aspect-ratio:1;max-height:21svh}
+#scene .choices svg,#scene .retry svg{position:static;filter:drop-shadow(0 5px 2px #52284029);max-height:20svh}
+.choices button:disabled{opacity:.48}
+.colors #scene article{width:min(100%,45svh)}
+.colors h2{margin:0 0 12px}
+.wild{background:url(zoo.webp) 0 0/303% 303%;aspect-ratio:1;border-radius:30px;animation:reveal .7s cubic-bezier(.25,1.4,.57,1)}
+@keyframes reveal{from{opacity:0;scale:.65;rotate:-5deg}to{scale:1;opacity:1}}
+.colors #hint{font-size:clamp(16px,2.3svh,20px);padding:0 5px}
+.pet #scene,.pet #scene.outside,.pet #scene.dark,.pet #scene.washroom{background:url(rooms.webp) 0 0/202% 202%;isolation:isolate}
+.pet #scene.outside{background-position:100% 0}
+.pet #scene.dark{background-position:100% 100%}
+.pet #scene.washroom{background-position:0 100%}
+.pet #scene:before{display:none}
+.pet .dots{color:#c34876;background:#fffdf5eb;line-height:1;padding:5px 8px;border-radius:18px;font-size:20px}
+.pet .dots:empty{display:none}
+.pet #scene .kit:not(.asleep){background:none}
+.pet .kit:not(.run){bottom:8%;width:min(90%,42svh,390px)}
+.pet .kit.fever,.pet .kit.tummy,.pet .kit.sad{animation:none}
+.pet .kit.fever:after{display:none}
+.pet .kit.run{width:34%;transition:left .42s ease-out,bottom .42s cubic-bezier(.14,.67,.27,1);pointer-events:none}
+.pet #scene .kit svg{position:absolute;inset:0;overflow:visible}
+.kit.asleep svg{display:none}
+.kit.asleep{animation:breathe 2s alternate infinite}
+.kit .body{transform-origin:150px 265px;animation:kittyBreathe 3s ease-in-out infinite}
+.kit .head{transform-origin:150px 170px;animation:tilt 5s ease-in-out infinite}
+.kit .ear{transform-origin:50% 90%;transform-box:fill-box;animation:flick 4.1s ease-in-out infinite}
+.kit .tail{transform-origin:191px 248px;animation:swish 2.6s ease-in-out infinite alternate}
+.kit .eye{transform-box:fill-box;transform-origin:center;animation:blinkCat 4.7s linear infinite}
+.kit .gaze{transition:transform .15s}
+.kit .paw{transform-origin:120px 188px}
+.kit .brow,.kit .sigh,.kit .closed,.kit .heat,.kit .angry,.kit .lick,.kit .milkMark{display:none}
+.kit.sad .sigh,.kit.sad .brow,.kit.tummy .sigh,.kit.tummy .brow,.kit.fever .heat,.kit.fever .sigh,.kit.mad .angry,.kit.mad .sigh,.kit.happy .closed,.kit.eating .lick,.kit.milk .milkMark{display:inline}
+.kit.happy .eye,.kit.sad .smile,.kit.fever .smile,.kit.tummy .smile,.kit.mad .smile,.kit.eating .smile,.kit.milk:before,.kit.milk:after{display:none}
+.kit.sad .ear,.kit.mad .ear{animation:none;transform:rotate(-29deg)}
+.kit.sad .head{animation:tilt 5s infinite;translate:0 12px}
+.kit.sad .tail{animation-duration:5s}
+.kit.tummy .paw{transform:translate(-6px,22px) rotate(-69deg)}
+.kit.mad .tail{animation-duration:.26s}
+.kit.mad{animation:nope .38s}
+.kit.eating .head{animation:nom .41s 3}
+.kit.happy .head{animation:cuddle .85s alternate infinite}
+.kit.fever .head{animation:shiver .14s infinite alternate;translate:0 18px}
+.kit.fever .eye{animation:none;transform:scaleY(.55)}
+.kit.sprint .paw{animation:strides .24s ease-in-out alternate infinite}
+.kit.sprint .mirror .paw{animation-delay:-.24s}
+.kit.run:not(.sprint) .paw{transform:rotate(132deg)}
+.kit.run:not(.sprint) .head{animation:none;transform:rotate(10deg)}
+.kit.run:not(.sprint) .body{animation:none}
+.kit .tail,.kit .head,.kit .body,.kit .ear,.kit .paw{transition:transform .3s}
+@keyframes blinkCat{0%,44%,48%,94%,98%,100%{transform:scaleY(1)}46%,96%{transform:scaleY(.04)}}
+@keyframes tilt{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg)}}
+@keyframes kittyBreathe{50%{transform:scale(1.01,1.035)}}
+@keyframes swish{0%{transform:rotate(9deg)}100%{transform:rotate(32deg)}}
+@keyframes flick{0%,64%,74%,100%{transform:rotate(0)}68%{transform:rotate(-11deg)}}
+@keyframes nom{50%{transform:translateY(14px) rotate(3deg)}}
+@keyframes cuddle{to{transform:translateY(-6px) rotate(8deg)}}
+@keyframes shiver{to{transform:translateX(2px)}}
+@keyframes strides{from{transform:rotate(-43deg)}to{transform:rotate(45deg)}}
+.droplet{position:absolute;pointer-events:none;z-index:4;font-size:26px;color:#ef5184;text-shadow:0 1px 3px white;animation:drift .95s ease-out forwards}
+@keyframes drift{to{translate:0 -78px;rotate:20deg;opacity:0}}
+.pet #scene>.foam{position:absolute;pointer-events:none;border-radius:50%;width:14%;aspect-ratio:1;background:radial-gradient(circle at 30% 26%,white 8%,#e0fcffbf 36%,#96e5ffad 60%,white 68%);animation:float .9s ease-in-out infinite alternate}
+.pet #scene>.dragprop{position:absolute;z-index:6;pointer-events:none;width:26%}
+.pet #tray button{touch-action:none}
+.pet #scene .wish{width:19%;right:3%;top:3%}
+.colors #tray button.again{width:auto;min-width:158px;height:auto;font-size:20px;padding:12px 24px}
+#hello{overflow-wrap:anywhere}
+.pet #scene .kit.asleep{bottom:10%}
+.pet #tray button:disabled{opacity:.55}
+.colors .choices button{min-width:0;min-height:0;position:relative}
+.colors .choices{align-items:center;justify-items:center}
+.colors .choices button{width:100%;max-width:21svh}
+.colors .choices svg{width:100%;height:100%}
+.colors .wild{position:relative}
+.wild:after,.wild:before{content:'✦';position:absolute;left:4%;top:10%;font-size:36px;color:#ffd24d;text-shadow:0 0 6px white;animation:sparkle 1.5s ease infinite alternate}
+.wild:after{left:auto;right:5%;top:74%;animation-delay:-.8s}
+@keyframes sparkle{from{scale:.55;rotate:-12deg}to{scale:1.1;rotate:12deg}}
+@media(max-height:720px){.colors #scene{height:51svh}.colors #hint{margin:8px auto}.colors #scene article{max-width:39svh}}
+@media(prefers-reduced-motion:reduce){.kit *,.wild,.wild:before,.wild:after{animation:none!important}}

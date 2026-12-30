@@ -35,35 +35,30 @@ h1 span{color:#d74b73}
 .plant{font-size:clamp(50px,16vw,74px);background:none;box-shadow:none;line-height:1.25}
 .ball{width:80%;height:85%;border-radius:50%;background:radial-gradient(circle at 30% 24%,#fff 4%,transparent 9%),var(--c);box-shadow:inset -8px -10px 0 #80383c22;position:relative}
 .ball:after{content:"";position:absolute;top:100%;left:50%;height:30%;border-left:3px solid #967280}
-</style><link rel="stylesheet" href="games.css"><script src="lunch-audio.js"></script><script src="lunch.js"></script><script src="games.js"></script>
+</style><link rel="stylesheet" href="games.css?v=5"><script src="lunch-audio.js?v=5"></script><script src="play.js?v=5"></script><script src="lunch.js?v=5"></script><script src="games.js?v=5"></script>
 <header></header><main></main>
 <script>
 const $=s=>document.querySelector(s),main=$('main'),names=['Покорми меня','Пузырьки','Мой котёнок','Раскраски','Учим цвета','Наряды','Мой сад'],bg=['#ffceb3','#91dafe','#abefea','#fff1af','#e4d4ff','#ffcde0','#ddf7ad']
 let sound=true,game=-1,timer,voice='',ctx
-function say(t){voice=t;if(!sound||!window.speechSynthesis)return
-speechSynthesis.cancel();let u=new SpeechSynthesisUtterance(t);u.lang='ru-RU';u.rate=.89;speechSynthesis.speak(u)}
 function ping(f=580){if(!sound||!window.AudioContext)return;ctx??=new AudioContext();ctx.resume();let o=ctx.createOscillator(),g=ctx.createGain();o.connect(g);g.connect(ctx.destination);o.frequency.value=f;o.frequency.exponentialRampToValueAtTime(f*1.6,ctx.currentTime+.12);g.gain.value=.08;g.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+.18);o.start();o.stop(ctx.currentTime+.2)}
 function joy(t='💗'){ping();let e=document.createElement('div');e.className='pop';e.textContent=t;$('#scene').append(e);setTimeout(()=>e.remove(),1050)}
 function show(n=-1){
 if(![-1,0,1,2,4].includes(n))n=-1
-if(game===0)stopLunch();clearTimeout(timer);game=n;window.speechSynthesis?.cancel()
-$('header').innerHTML=(n<0?'<i></i>':'<button aria-label="Домой" onclick="show()">🏠</button>')+'<h1>'+(n<0?'Привет, <span>Вероника!</span>':names[n])+'</h1><button id="sound" aria-label="Включить или выключить звук">'+(sound?'🔊':'🔇')+'</button>'
-$('#sound').onclick=e=>{sound=!sound;e.target.textContent=sound?'🔊':'🔇';if(game===0)repeatLunch();else if(sound)say(voice);else window.speechSynthesis?.cancel()}
+petCleanup();hush();if(game===0)stopLunch();clearTimeout(timer);game=n;window.speechSynthesis?.cancel()
+$('header').innerHTML=(n<0?'<button class="prefs" aria-label="Настройки" onclick="settings()">⚙</button>':'<button aria-label="Домой" onclick="show()">🏠</button>')+'<h1>'+(n<0?'Привет, <span id="hello"></span>':names[n])+'</h1><button id="sound" aria-label="Включить или выключить звук">'+(sound?'🔊':'🔇')+'</button>'
+$('#sound').onclick=e=>{sound=!sound;e.target.textContent=sound?'🔊':'🔇';if(game===0)repeatLunch();else if(sound)say(voice);else hush()}
 main.className=n<0?'menu':'play'
-if(n<0){voice='Вероника, выбери игру!';main.innerHTML=[0,1,2,4].map(i=>'<button class="tile" onclick="show('+i+')"><span class="art" style="--x:'+[0,50,100][i%3]+'%;--y:'+[0,47.2,100][Math.floor(i/3)]+'%"></span>'+names[i]+'</button>').join('');return}
+if(n<0){voice='Вероника, выбери игру!';main.innerHTML=[0,1,2,4].map(i=>'<button class="tile" onclick="show('+i+')"><span class="art" style="--x:'+[0,50,100][i%3]+'%;--y:'+[0,47.2,100][Math.floor(i/3)]+'%"></span>'+names[i]+'</button>').join('');$('#hello').textContent=profile.name+'!';$('#hello').onclick=()=>say(tracks[0][0][0]);return}
 main.innerHTML='<div id="scene" style="--bg:'+bg[n]+'"></div><button id="hint" style="background:none;box-shadow:none" onclick="say(voice)"></button><div id="tray"></div>'
 window.scrollTo(0,0);let s=$('#scene'),tray=$('#tray')
-function hint(t){$('#hint').textContent=t;say(t)}
+function hint(t){$('#hint').textContent=clean(t);say(t)}
 function buttons(items,fn){tray.replaceChildren();items.forEach((x,i)=>{let b=document.createElement('button');b.textContent=x;b.onclick=()=>fn(i,b);tray.append(b)})}
 function row(){s.style.display='flex';s.style.justifyContent='space-evenly'}
 const colors=['#f55358','#428beb','#ffcc29','#53c374','#b07aed','#ff914e'],labels=['красный','синий','жёлтый','зелёный','фиолетовый','оранжевый']
 if(n===2)return kitten(s,tray,hint)
 if(n===0)return lunch(s,tray,hint)
 if(n===1)return bubbles(s,hint)
-if(n===4){row();let target=-1
-function round(){let a=labels.map((_,i)=>i).sort(()=>Math.random()-.5).slice(0,3);target=a.find(i=>i!==target);a.sort(()=>Math.random()-.5);s.replaceChildren()
-hint('Где '+labels[target]+' шарик?');$('#hint').style.borderBottom='9px solid '+colors[target]
-for(let i of a){let b=document.createElement('button');b.style.cssText='width:29%;height:42%;background:none;box-shadow:none';b.setAttribute('aria-label',labels[i]);b.innerHTML='<div class="ball" style="--c:'+colors[i]+'"></div>';b.onclick=()=>{if(i===target){s.style.pointerEvents='none';joy('⭐');say('Да! '+labels[i]);b.style.opacity=.3;timer=setTimeout(()=>{s.style.pointerEvents='';round()},1900)}else say('Это '+labels[i]+'. Найди '+labels[target])};s.append(b)}}round();return}
+if(n===4)return colorsGame(s,tray,hint)
 if(n===6){row();let steps=['🌰','🌱','🌿'],flowers=['🌻','🌷','🌼'];hint('Посади семечко в горшок!')
 for(let i=0;i<3;i++){let b=document.createElement('button'),k=0;b.className='plant';function plant(){b.innerHTML=(steps[k]||flowers[i])+'<br>🪴<br><span style="font-size:38px">'+['🌰','💧','☀️','🦋'][k]+'</span>'}plant();b.onclick=()=>{k=(k+1)%4;plant();joy(['🦋','💧','☀️','💖'][k]);hint(['Посади семечко!','Полей росток!','Добавь солнышко!','Цветочек вырос!'][k])};s.append(b)}return}
 let cat=n===2,fur=cat?'#ffb969':'#fff9f3',dress='#fa78a5',hat='',food='',sleep=false,foam=false,paint='#f55358',bear=false
