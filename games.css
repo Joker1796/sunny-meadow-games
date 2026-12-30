@@ -348,9 +348,10 @@ main.holiday{height:100dvh;position:relative;max-width:none;background:#63381e}
 .paths #scene,.shadows #scene{width:min(100%,58svh);height:auto;aspect-ratio:1;margin:auto;touch-action:none}
 .paths #scene svg{touch-action:none;inset:0}
 .paths .toyArt{position:absolute;translate:-50% -50%}
-.paths #tray button{height:54px;font-size:29px}
-.paths #tray button:disabled{font-size:18px;width:92px;background:none;box-shadow:none;border:none}
-.shadows #scene span{width:70%;height:auto;transition:filter .5s}
+.paths #tray button.again{width:170px;height:54px;padding:6px;font-size:20px}
+.paths #tray strong,.shadows #scene small{background:#fffaf0;border-radius:28px;padding:7px 19px;font-size:18px}
+.paths .destination{background-color:#fffcef;border-radius:50%;border:3px solid #ffbc39}
+.shadows #scene span{width:70%;height:auto}
 .shadows small{position:absolute;top:5%}
 .shade{filter:brightness(0) invert(21%) sepia(20%) saturate(1600%) hue-rotate(213deg)}
 .shadows #tray button{width:min(27vw,15svh);height:auto;aspect-ratio:1;padding:3px}

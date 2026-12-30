@@ -151,64 +151,105 @@ function hideToys(s,tray,hint){
 function shadowArt(id){
   if(id<32)return sprite8(id)
   if(id<44)return sprite8(id-32,true)
-  return picture([1,2,3,4,6,8][id-44],true)
+  return picture([1,2,3,4,6,8,5][id-44],true)
+}
+// Alternatives share a silhouette, not just a colour or a category.
+const shapeFamilies=[
+  [1,35,50],[11,15,35,1],[17,45,30,48],[3,12,2],[4,14,46,2],
+  [7,47,31],[44,25,49],[0,29,24],[8,10,32],[5,9,33],[28,34,38],
+  [20,37,34],[6,43,28],[13,16,39],[18,22,40],[21,36,40],
+  [19,41,32],[23,26,31],[27,42,20],[45,48,50]
+]
+function shadowRounds(){
+  const used=new Set(),rounds=[]
+  for(const family of [[1,35,50],...mix(shapeFamilies.slice(1))]){
+    const answer=mix(family).find(i=>!used.has(i))
+    if(answer===undefined)continue
+    used.add(answer)
+    rounds.push({answer,choices:mix([answer,...mix(family.filter(i=>i!==answer)).slice(0,2)])})
+    if(rounds.length===10)break
+  }
+  return mix(rounds)
 }
 function silhouettes(s,tray,hint){
   main.classList.add('shadows')
-  const order=mix(Array.from({length:50},(_,i)=>i))
+  const rounds=shadowRounds()
   let n=0
   function round(){
     if(!s.isConnected)return
-    const id=order[n], target=shadowArt(id)
+    const {answer,choices}=rounds[n], target=shadowArt(answer)
     target.classList.add('shade')
-    const count=document.createElement('small');count.textContent=(n+1)+' / 50'
+    const count=document.createElement('small');count.textContent=(n+1)+' / '+rounds.length
     s.replaceChildren(count,target);tray.replaceChildren()
-    hint('Чья это тень?')
-    for(const option of mix([id,...mix(order.filter(k=>k!==id)).slice(0,2)])){
+    for(const option of choices){
       const b=document.createElement('button')
       b.append(shadowArt(option));b.setAttribute('aria-label','Вариант '+(tray.children.length+1));tray.append(b)
       b.onclick=()=>{
-        if(id!==option){b.animate([{rotate:'0deg'},{rotate:'-11deg'},{rotate:'10deg'},{rotate:'0deg'}],400);return}
+        if(answer!==option){b.animate([{rotate:'0deg'},{rotate:'-11deg'},{rotate:'10deg'},{rotate:'0deg'}],400);return}
         for(const item of tray.children)item.disabled=true
-        target.classList.remove('shade');ping(750);sparkle(s,50,25,'✦')
-        if(++n===50){tray.replaceChildren(again(10));hint('Молодец!')}
-        else timer=setTimeout(round,1300)
+        ping(750)
+        if(++n===rounds.length){
+          hint('Молодец!');tray.replaceChildren(again(10))
+          count.textContent='10 из 10'
+        }else timer=setTimeout(round,380)
       }
     }
   }
+  hint('Чья это тень?')
+  $('#hint').onclick=null
   round()
 }
-function mazeMap(index){
-  const size=3+Math.floor(index/5)
-  let seed=index<5?[10,3,0,1,2][index]:index+153
-  const random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)
-  const seen=new Set(),edges=[],route=[]
-  function visit(k,chain){
-    seen.add(k)
-    if(k===size*size-1)route.push(...chain,k)
-    const choices=[k-size,k+size]
-    if(k%size)choices.push(k-1)
-    if(k%size<size-1)choices.push(k+1)
-    while(choices.length){
-      const b=choices.splice(Math.floor(random()*choices.length),1)[0]
-      if(b<0||b>=size*size||seen.has(b))continue
-      edges.push([k,b]);visit(b,[...chain,k])
-    }
+function mazeMap(size){
+  const last=size*size-1,flipX=Math.random()<.5,flipY=Math.random()<.5
+  const cell=k=>(flipY?size-1-Math.floor(k/size):Math.floor(k/size))*size+(flipX?size-1-k%size:k%size)
+  const neighbours=k=>[k-1,k+1,k-size,k+size].filter(v=>v>=0&&v<=last&&Math.abs(v%size-k%size)<=1)
+  // First build the inner tree. Each corner endpoint gets exactly one connection.
+  const start=mix(neighbours(0))[0], end=mix(neighbours(last))[0]
+  const edges=[[0,start],[end,last]], parent=new Map([[start,0]])
+  const frontier=[]
+  function expand(k){
+    for(const v of neighbours(k))if(v!==0&&v!==last&&!parent.has(v))frontier.push([k,v])
   }
-  visit(0,[])
-  return {size,edges,route}
+  expand(start)
+  while(frontier.length){
+    const [u,v]=frontier.splice(Math.floor(Math.random()*frontier.length),1)[0]
+    if(parent.has(v))continue
+    parent.set(v,u);edges.push([u,v]);expand(v)
+  }
+  const route=[last]
+  for(let k=end;k!==undefined;k=parent.get(k))route.unshift(k)
+  return {size,edges:edges.map(pair=>pair.map(cell)),route:route.map(cell)}
+}
+let previousPaths=[]
+function mazeRounds(){
+  const ids=[],maps=[]
+  for(const size of [3,3,4,4,5]){
+    let map,key
+    for(let attempt=0;attempt<80;attempt++){
+      map=mazeMap(size);key=size+':'+map.route.join()
+      if(!ids.includes(key)&&!previousPaths.includes(key)&&map.route.length<=size*3)break
+    }
+    ids.push(key);maps.push(map)
+  }
+  previousPaths=ids
+  return maps
 }
 function mazes(s,tray,hint){
   main.classList.add('paths')
+  const maps=mazeRounds(),heroes=mix([5,2,4,8,10]),goals=mix([1,3,6,7,9])
+  const colours=[['#bfdf94','#7dab63'],['#a9e0eb','#589dae'],['#e4c8f4','#ac88c9'],['#ffceac','#db9369'],['#a6e1ce','#55a990']]
   let index=0
   function start(){
-    const {size,edges,route}=mazeMap(index)
+    const {size,edges,route}=maps[index]
     const xy=k=>[(k%size+.5)*100/size,(Math.floor(k/size)+.5)*100/size]
     const d=edges.map(([a,b])=>'M'+xy(a)+'L'+xy(b)).join('')
-    s.innerHTML='<svg viewBox="0 0 100 100"><g fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="#7dab63" stroke-width="'+76/size+'" d="'+d+'"/><path stroke="#fff3ca" stroke-width="'+66/size+'" d="'+d+'"/><path stroke="#f1cb8a" stroke-dasharray=".3 3" stroke-width="1.1" d="'+d+'"/><path class="trail" stroke="#fa8a52" stroke-width="'+31/size+'"/></g></svg>'
+    const [bg,line]=colours[index]
+    s.style.background=bg
+    s.innerHTML='<svg viewBox="0 0 100 100"><g fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="'+line+'" stroke-width="'+76/size+'" d="'+d+'"/><path stroke="#fff3ca" stroke-width="'+66/size+'" d="'+d+'"/><path stroke="#e9bd75" stroke-dasharray=".3 3" stroke-width="1.1" d="'+d+'"/><path class="trail" stroke="#fa8a52" stroke-width="'+31/size+'"/></g></svg>'
     const trail=s.querySelector('.trail')
-    const goal=positioned(s,sprite8([1,3,6,7,9][index%5],true),...xy(route.at(-1)),77/size)
-    const player=positioned(s,sprite8([5,2,4][index%3],true),...xy(0),79/size)
+    const goal=positioned(s,sprite8(goals[index],true),...xy(route.at(-1)),72/size)
+    goal.classList.add('destination')
+    const player=positioned(s,sprite8(heroes[index],true),...xy(route[0]),79/size)
     let step=0,held=null,finished=false
     function move(e){
       if(held!==e.pointerId||finished)return
@@ -216,25 +257,30 @@ function mazes(s,tray,hint){
       const [a,b]=xy(route[step]),[u,v]=xy(route[step+1])
       const t=Math.max(0,Math.min(1,((x-a)*(u-a)+(y-b)*(v-b))*size*size/10000))
       let px=a+t*(u-a),py=b+t*(v-b)
-      if(Math.hypot(x-px,y-py)>60/size)return
-      if(t>.68){step++;px=u;py=v;ping(330+step*20)}
+      if(Math.hypot(x-px,y-py)>48/size)return
+      const finalLeg=step===route.length-2
+      if(finalLeg?Math.hypot(x-u,y-v)<=20/size:t>.72){
+        step++;px=u;py=v;ping(330+step*20)
+      }
       player.style.left=px+'%';player.style.top=py+'%'
       trail.setAttribute('d','M'+route.slice(0,step+1).map(xy).join('L')+'L'+px+','+py)
       if(step===route.length-1){
-        finished=true;goal.remove();sparkle(s,px,py,'✦');hint('Молодец!')
-        if(index<14)timer=setTimeout(()=>{if(s.isConnected){index++;start()}},1450)
+        finished=true;held=null;goal.remove();sparkle(s,px,py,'✦');hint('Молодец!')
+        if(index+1<maps.length)timer=setTimeout(()=>{if(s.isConnected){index++;start()}},1450)
         else tray.replaceChildren(again(9))
       }
     }
-    s.onpointerdown=e=>{if(!finished&&e.isPrimary){s.setPointerCapture(e.pointerId);held=e.pointerId;move(e)}}
-    s.onpointermove=move
-    s.onpointercancel=s.onpointerup=()=>held=null
-    tray.replaceChildren()
-    for(const [name,dir] of [['‹',-1],[(index+1)+' / 15',0],['›',1]]){
-      const b=document.createElement('button')
-      b.textContent=name;b.disabled=!dir;b.onclick=()=>{clearTimeout(timer);index=(index+dir+15)%15;start()}
-      tray.append(b)
+    s.onpointerdown=e=>{
+      if(finished||!e.isPrimary)return
+      const p=player.getBoundingClientRect()
+      if(Math.hypot(e.clientX-p.left-p.width/2,e.clientY-p.top-p.height/2)>p.width*.85)return
+      s.setPointerCapture(e.pointerId);held=e.pointerId;move(e)
     }
+    s.onpointermove=move
+    s.onpointercancel=s.onpointerup=s.onlostpointercapture=e=>{if(e.pointerId===held)held=null}
+    const count=document.createElement('strong')
+    count.textContent=(index+1)+' / '+maps.length
+    tray.replaceChildren(count)
     hint('Веди пальчиком по дорожке.')
   }
   start()
