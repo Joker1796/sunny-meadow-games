@@ -1,6 +1,6 @@
 'use strict'
 const app=document.querySelector('main')
-const names=['Зефирка','Тишка','Рыжик']
+const names=['Карамелька','Коржик','Компот']
 const places=['Кухня','Спальня','Ванная','Игровая','Во дворе','Кондитерская','Магазин','Больница','День рождения','Гардероб','Рыбалка','На море','Поезд']
 const sets=[[0,1,2,3,8],[5,6,7,9],[4,10,11,12]]
 const covers=['m0','c7','p0','t2','t3','p9','p10','v1','p13','p18','p24','p20','p23']
@@ -65,17 +65,17 @@ function header(i){
  const homeBtn=btn(h,'round',i<0?'Позвать котят':'Домой',()=>i<0?talk(0):home())
  if(i<0)art('y0',homeBtn);else homeBtn.innerHTML=svg('home')
  const title=node(i<0?'h1':'h2','',h)
- title.innerHTML=i<0?'Домик <em>котят</em>':places[i]
+ title.innerHTML=i<0?'Три <em>кота</em>':places[i]
  const audio=btn(h,'round','Звук',()=>{sound=!sound;audio.innerHTML=svg(sound?'sound':'mute');if(sound)talk(speech);else quiet()})
  audio.innerHTML=svg(sound?'sound':'mute')
 }
 function costume(n,i){
  n.querySelectorAll('.wear').forEach(a=>a.remove())
  for(const [key,id] of Object.entries(closet[i])){
-  const coords={dress:[50,70,65],hair:[50,14,69],hat:[50,9,54],bow:[66,17,28],eyes:[51,35,55],shoes:[50,88,42]}[key]
+  const coords={dress:[50,75,[35,39,47][i]],hair:[50,26,54],hat:[50,19,44],bow:[65,26,22],eyes:[[54,46,48],[47,44,53],[46,41,51]][i],shoes:[50,91,24]}[key]
   const a=pos(art(id,n),...coords);a.classList.add('wear','slot',key)
-  if(key==='dress'){a.style.height='48%';a.style.zIndex='3'}
-  if(key==='hair'){a.style.height='46%';a.style.zIndex='4'}
+  if(key==='dress'){a.style.height='26%';a.style.zIndex='3'}
+  if(key==='hair'){a.style.height='32%';a.style.zIndex='4'}
  }
 }
 function pose(n,k=0){
@@ -98,7 +98,12 @@ function actor(parent,i,x,y,w){
 function home(){
  header(-1)
  const banner=node('section','hero',app);backdrop(node('div','backdrop',banner),4)
- for(const [i,x] of [[0,20],[1,50],[2,80]]){
+ for(const [j,x] of [[0,28],[1,71]]){
+  const adult=btn(banner,'adult',j?'Папа':'Мама',()=>{tone(j?330:620);adult.animate([{rotate:'0deg'},{rotate:'-6deg'},{rotate:'7deg'},{rotate:'0deg'}],660)})
+  adult.style.left=x+'%'
+  paint(node('span','art',adult),'parents',j,2,2).style.backgroundSize='200% 100%'
+ }
+ for(const [i,x] of [[0,22],[1,50],[2,78]]){
   const n=actor(banner,i,x,0,34);n.style.removeProperty('top');n.style.removeProperty('width')
   if(i===1)pose(n,1)
  }
@@ -417,7 +422,7 @@ function clinic(){
  })
 }
 function party(){
- pos(hero,50,48,44)
+ pos(hero,50,39,43)
  const balloons=[]
  say(32)
  function inflate(){
@@ -525,4 +530,5 @@ function train(){
 }
 home()
 if(location.protocol==='https:'&&'serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{})
+
 
