@@ -35,7 +35,7 @@ h1 span{color:#d74b73}
 .plant{font-size:clamp(50px,16vw,74px);background:none;box-shadow:none;line-height:1.25}
 .ball{width:80%;height:85%;border-radius:50%;background:radial-gradient(circle at 30% 24%,#fff 4%,transparent 9%),var(--c);box-shadow:inset -8px -10px 0 #80383c22;position:relative}
 .ball:after{content:"";position:absolute;top:100%;left:50%;height:30%;border-left:3px solid #967280}
-</style><link rel="stylesheet" href="games.css?v=6"><script src="lunch-audio.js?v=6"></script><script src="play.js?v=6"></script><script src="lunch.js?v=6"></script><script src="games.js?v=6"></script>
+</style><link rel="stylesheet" href="games.css?v=7"><script src="lunch-audio.js?v=7"></script><script src="play.js?v=7"></script><script src="lunch.js?v=7"></script><script src="games.js?v=7"></script>
 <header></header><main></main>
 <script>
 const $=s=>document.querySelector(s),main=$('main'),names=['Покорми меня','Пузырьки','Мой котёнок','Раскраски','Учим цвета','Наряды','Мой сад'],bg=['#ffceb3','#91dafe','#abefea','#fff1af','#e4d4ff','#ffcde0','#ddf7ad']
@@ -44,7 +44,7 @@ function ping(f=580){if(!sound||!window.AudioContext)return;ctx??=new AudioConte
 function joy(t='💗'){ping();let e=document.createElement('div');e.className='pop';e.textContent=t;$('#scene').append(e);setTimeout(()=>e.remove(),1050)}
 function show(n=-1){
 if(![-1,0,1,2,4].includes(n))n=-1
-petCleanup();hush();if(game===0)stopLunch();clearTimeout(timer);game=n;window.speechSynthesis?.cancel()
+petCleanup();hush();if(game===0)stopLunch();clearTimeout(timer);if(n===4&&game!==4)level=0;game=n;document.body.classList.toggle("kittyRoom",n===2);window.speechSynthesis?.cancel()
 $('header').innerHTML=(n<0?'<button class="prefs" aria-label="Настройки" onclick="settings()">⚙</button>':'<button aria-label="Домой" onclick="show()">🏠</button>')+'<h1>'+(n<0?'Привет, <span id="hello"></span>':names[n])+'</h1><button id="sound" aria-label="Включить или выключить звук">'+(sound?'🔊':'🔇')+'</button>'
 $('#sound').onclick=e=>{sound=!sound;e.target.textContent=sound?'🔊':'🔇';if(game===0)repeatLunch();else if(sound)say(voice);else hush()}
 main.className=n<0?'menu':'play'

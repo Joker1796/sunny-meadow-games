@@ -188,3 +188,51 @@ dialog p{font-size:15px;font-weight:500}
 .colors .choices svg{animation:showToy .4s cubic-bezier(.18,.75,.4,1.32)}
 @keyframes showToy{from{opacity:.35;translate:0 13%;scale:.83}to{opacity:1;translate:0 0;scale:1}}
 @media(prefers-reduced-motion:reduce){.kit .coat,.kit .blink,.colors .choices svg{animation:none!important}}
+body.kittyRoom{height:100dvh;min-height:0;overflow:hidden;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);display:flex;flex-direction:column;touch-action:none;-webkit-touch-callout:none}
+.kittyRoom header{width:100%;padding:5px 10px;margin:0 auto}
+.kittyRoom header button{width:44px;height:44px;font-size:23px}
+main.pet{position:relative;width:100%;flex:1;min-height:0;display:grid;grid-template-rows:minmax(0,1fr) auto auto;--cell:min(23vw,12.3dvh,122px)}
+main.pet #scene{width:100%;height:100%;min-height:0;border-radius:25px;container-type:size}
+.pet .kit:not(.run){width:min(96cqw,90cqh);bottom:5%}
+.pet .kit.run{max-width:38cqh}
+main.pet #hint{width:96%;display:grid;place-items:center;line-height:1.15;margin:4px auto;font-size:clamp(16px,2.45dvh,23px);min-height:2.35em}
+main.pet #tray{max-width:none;width:100%;gap:min(1.6vw,9px);padding:3px 0 10px;align-items:center}
+main.pet #tray:has(>button:nth-child(8)){display:grid;grid-template-columns:repeat(4,var(--cell))}
+main.pet #tray button:not(.back){width:var(--cell);height:var(--cell);padding:3px;border-width:2px}
+main.pet #tray button.want{outline:3px solid #ffb240}
+main.pet #tray .back{position:absolute;right:10px;top:10px;z-index:6;width:50px;height:50px;font-size:32px;border-radius:50%;padding:0}
+main.pet #tray:has(.back:only-child){padding:0}
+.pet .prop.vet{background-image:url(vet.webp);background-size:300% 300%;clip-path:inset(1%)}
+.pet .held{opacity:.42}
+.pet .floatingTool{position:fixed;z-index:20;width:min(25vw,116px);translate:-50% -57%;filter:drop-shadow(1px 5px 4px #803d3033)}
+.pet .dots{font-size:clamp(14px,4vw,22px);letter-spacing:2px}
+.pet .kit,.pet .wish,.pet .burr,.pet .movable{touch-action:none}
+.pet .kit .coat{pointer-events:none}
+.kit .cream,.kit .mud,.kit .burr,.kit .suds,.kit .wet,.pet .lump,.pet .checking,.kit .exam{position:absolute;aspect-ratio:1;translate:-50% -50%;pointer-events:none}
+.kit .cream{background:#fffef1;aspect-ratio:2.2;border-radius:49%;box-shadow:0 3px 3px #8d432b59}
+.kit .mud,.pet .lump{background:radial-gradient(ellipse at 32% 26%,#b47744,#67371d);border-radius:65% 40% 66% 43%;box-shadow:-11px 6px 0 -6px #99582e,10px 9px 0 -6px #754525,13px -13px 0 -12px #754525}
+.kit .burr{pointer-events:auto;translate:none;margin:-10%;cursor:grab;filter:drop-shadow(1px 2px 1px white)}
+.kit .suds,.kit .suds:before,.kit .suds:after{border-radius:50%;background:radial-gradient(circle at 30% 25%,white 10%,#c7f4ffdd 38%,#92ccef 68%,white 70%);box-shadow:0 2px 4px #4980b844}
+.kit .suds:before,.kit .suds:after{content:'';position:absolute;inset:30% 55% 0 -25%}
+.kit .suds:after{inset:-18% -17% 50% 50%}
+.kit .wet{background:radial-gradient(circle at 35% 65%,white 9%,#7de0ff 24%,#47a6ec);border:2px solid #efffff;border-radius:0 60% 55%;rotate:45deg}
+.pet .reading{position:absolute;top:14%;z-index:4;border-radius:20px;background:#fff9ec;color:#c7415d;font-size:24px;padding:5px 15px}
+.pet .reading:empty{display:none}
+.pet .checking{width:31%;z-index:3}
+.pet .reading.beat{animation:heartbeat .63s infinite}
+@keyframes heartbeat{0%,32%,100%{scale:1}16%,47%{scale:1.34}}
+.kit .exam{border-radius:50%;border:5px solid white;box-shadow:0 4px 14px #57210950;background:radial-gradient(#fff1c7,#f9be6b);z-index:4;display:grid;place-items:center;overflow:hidden}
+.exam span{width:65%;height:62%;background:#952f44;border-radius:40% 40% 56% 56%;position:relative}
+.exam.mouth span:after{content:'';position:absolute;inset:48% 12% 2%;background:#ff9a9e;border-radius:60%}
+.exam.ear span{clip-path:polygon(50% 0,100% 93%,0 93%);background:radial-gradient(#b34f4e,#ffaf9d 50%);rotate:-18deg}
+.exam.nose span{height:40%;background:radial-gradient(circle at 32% 24%,white,#f48982 17%,#963533);border-radius:35% 35% 80% 80%}
+.pet .movable{pointer-events:auto;z-index:2}
+.pet .cord:before{content:'';position:absolute;bottom:92%;width:4px;height:50vh;background:#c47a47;left:50%}
+.pet #scene.washroom>.prop,.pet #scene>.movable{max-width:70cqh}
+@media(orientation:landscape) and (max-height:600px){
+ main.pet{grid-template-columns:1fr 35%;grid-template-rows:1fr auto;--cell:min(14vw,17dvh)}
+ main.pet #tray,main.pet #tray:has(>button:nth-child(8)){grid-row:1/3;grid-column:2;display:grid;grid-template-columns:repeat(2,var(--cell));align-content:center;gap:5px}
+ main.pet #tray .back{right:37%}
+ .kittyRoom header{height:42px}
+ .kittyRoom header button{height:36px;width:36px}
+}

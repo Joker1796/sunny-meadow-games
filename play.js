@@ -1,5 +1,5 @@
 let profile={name:'Вероника',age:3,sex:'girl'},level=0
-try{const p=JSON.parse(localStorage.getItem('meadowProfile'));if(p&&typeof p.name==='string'&&p.name.trim()&&p.age>=2&&p.age<=8&&['girl','boy','any'].includes(p.sex))profile=p;level=Number(localStorage.getItem('meadowLevel'))||0;if(!(level>=0&&level<=8&&Number.isInteger(level)))level=0}catch{}
+try{const p=JSON.parse(localStorage.getItem('meadowProfile'));if(p&&typeof p.name==='string'&&p.name.trim()&&p.age>=2&&p.age<=8&&['girl','boy','any'].includes(p.sex))profile=p}catch{}
 const clean=t=>t.replaceAll('Вероника',()=>profile.name)
 const audioBuffers=[],keys=new Map()
 tracks.forEach(([rows],k)=>rows.forEach((t,i)=>keys.set(t,[k,i])))
@@ -76,12 +76,12 @@ function settings(){
     if(!name)return fields.kid.focus()
     if(name!==profile.name){level=0;need=0}
     profile={name,age:Number(fields.age.value),sex:fields.sex.value}
-    try{localStorage.setItem('meadowProfile',JSON.stringify(profile));localStorage.setItem('meadowLevel',level)}catch{}
+    try{localStorage.setItem('meadowProfile',JSON.stringify(profile))}catch{}
     d.close();show();say(tracks[0][0][0])
   }
   d.showModal()
 }
-const paints=['#37b452','#f23838','#224fe0','#ffe024','#fff','#864324','#23202a','#ff8a13','#822fcd','#ff82ba','#6ecbff','#888c97','#08c9ba','#9cdb24','#8e1837','#e6ca9b','#be99ee','#ffb783','#d40965','#d7a320','#c1ccd5']
+const paints=['#37b452','#f23838','#224fe0','#ffe024','#ffffff','#864324','#23202a','#ff8a13','#822fcd','#ff82ba','#6ecbff','#888c97','#08c9ba','#9cdb24','#8e1837','#e6ca9b','#be99ee','#ffb783','#d40965','#d7a320','#c1ccd5']
 const colorNames=["зелёный","красный","синий","жёлтый","белый","коричневый","чёрный","оранжевый","фиолетовый","розовый","голубой","серый","бирюзовый","салатовый","бордовый","бежевый","сиреневый","персиковый","малиновый","золотой","серебристый"]
 // One painted sprite per level. The middle tones carry the target color.
 function drawing(n,c){
@@ -114,7 +114,7 @@ function colorsGame(s,tray,hint){
    s.innerHTML='<article><h2>'+zoo[won]+'</h2><div class="wild" style="background-position:'+won%3*50+'% '+Math.floor(won/3)*50+'%"></div></article>'
    hint(tracks[1][0][21+won])
    level=(won+1)%9
-   try{localStorage.setItem('meadowLevel',level)}catch{}
+   
    nextButton(won===8?'С первого уровня':'Дальше',()=>show(4))
    s.onclick=()=>say(tracks[1][0][21+won])
  }

@@ -90,12 +90,12 @@ function kitten(s,tray,hint){
   main.classList.add('pet')
   const wishes=[0,4,16,3,10,12,14,8]
   const words=tracks[0][0].slice(20,28)
-  const labels=['Мячик','Мышка','Бабочка','Погладить','Корм','Ложка с кормом','Молочко','Салфетка','Лежанка','Луна','Гулять','Цветочек','Ванна','Губка','Доктор','Вылечить животик','Туалет','Совок','Наполнитель','Градусник','Вода','Плед','Позвать доктора','Подушка','Норка']
+  const labels=['Мячик','Мышка','Бабочка','Погладить','Корм','Ложка с кормом','Молочко','Салфетка','Лежанка','Луна','Гулять','Цветочек','Ванна','Губка','Доктор','Вылечить животик','Туалет','Совок','Наполнитель','Градусник','Вода','Плед','Позвать доктора','Подушка','Норка','Стетоскоп','Лекарство','Фонарик','Отоскоп','Лупа','Компресс','Душ','Колючка']
   let cat,step,dots,lock,stamp=0
   const lines=tracks[0][0],screen=hint
-  const signals={'Погладь меня сверху вниз.':33,'Фыр-р! Гладь от ушек вниз, пожалуйста.':34,'Мур-мур! Ещё!':35,'Покорми меня с ложечки!':36,'Вкусно! Ещё ложечку!':37,'Теперь дай мне молочка для котят.':38,'Вытри мне усики салфеткой.':39,'Спасибо! Усики чистые!':55,'Подбрось мячик пальчиком вверх!':29,'Где мышка? Поймай её, пока она не спряталась!':30,'Проведи бабочку к цветку!':31,'Теперь коснись цветка!':31,'Веди котика пальчиком от цветка к цветку!':32,'Ура! Как высоко я прыгаю!':53,'Нашли мышку!':profile.sex==='girl'?52:51,'Бабочки нашли цветочки!':51,'Как хорошо на полянке!':51,'Котику жарко. Давай измерим температуру.':43,'Доктор осмотрел котика. Дай ему водички.':45,'Теперь уложи котика в кроватку.':46,'Котик отдохнул. Ему уже лучше!':54,'Лоток чистый. Спасибо!':55,'Выключи свет, пожалуйста.':47,'Помой меня губкой!':49,'Теперь вытри меня!':50,'Я чистый и пушистый!':55}
+  const signals={'Подбрось мячик пальчиком вверх!':29,'Где мышка? Поймай её, пока она не спряталась!':30,'Проведи бабочку к цветку!':31,'Теперь коснись цветка!':31,'Веди котика пальчиком от цветка к цветку!':32,'Ура! Как высоко я прыгаю!':53,'Нашли мышку!':profile.sex==='girl'?52:51,'Бабочки нашли цветочки!':51,'Как хорошо на полянке!':51}
   hint=t=>{if(t==='Котик отдыхает…'){$('#hint').textContent=t;return}screen(lines[signals[t]]||t)}
-  const observe=e=>{if(cat?.isConnected)watchCat(s,cat,e.clientX,e.clientY)}
+  const observe=e=>{if(!carrying&&cat?.isConnected)watchCat(s,cat,e.clientX,e.clientY)}
   main.addEventListener('pointermove',observe)
   main.addEventListener('pointerdown',observe)
   petCleanup=()=>{stamp++;main.removeEventListener('pointermove',observe);main.removeEventListener('pointerdown',observe);petCleanup=()=>{}}
@@ -106,6 +106,7 @@ function kitten(s,tray,hint){
   }
   function prop(i){
     const p=document.createElement('span')
+    if(i===3||i>=25){const k=i===3?0:i-24;p.className='prop vet';p.style.backgroundPosition=(k%3)*50+'% '+Math.floor(k/3)*50+'%';return p}
     if(i>=16){
       const k=i-16;p.className='prop care';p.style.backgroundPosition=(k%3)*50+'% '+[0,49,100][Math.floor(k/3)]+'%';return p
     }
@@ -123,10 +124,58 @@ function kitten(s,tray,hint){
     tray.append(b);return b
   }
   function reset(){
-    stamp++;s.onpointermove=null;s.onpointerdown=null;clearTimeout(timer);s.className='';s.replaceChildren();tray.replaceChildren()
+    stamp++;carrying=false;main.querySelector(".floatingTool")?.remove();s.onpointermove=null;s.onpointerdown=null;clearTimeout(timer);s.className='';s.replaceChildren();tray.replaceChildren()
     cat=document.createElement('div');cat.className='kit';cat.innerHTML=drawKitty();s.append(cat);cat.onpointerleave=()=>cat.style.setProperty('--lean','0deg')
     step=0;lock=false
     dots=document.createElement('span');dots.className='dots';s.append(dots)
+  }
+  // Gestures use coordinates relative to the displayed character or object.
+  let carrying=false
+  function point(e,node=cat){
+    const r=node.getBoundingClientRect()
+    return [(e.clientX-r.left)/r.width*100,(e.clientY-r.top)/r.height*100]
+  }
+  function near(e,x,y,r,node){
+    const [u,v]=point(e,node)
+    return Math.hypot(u-x,v-y)<r
+  }
+  function drag(b,id,move,drop=()=>{},restore=()=>{}){
+    let first,last,ghost
+    function clear(){
+      first=null;carrying=false;ghost?.remove();ghost=null;b.classList.remove('held')
+      restore()
+    }
+    b.onpointerdown=e=>{
+      if(lock||carrying||!e.isPrimary||b.disabled)return
+      e.preventDefault();carrying=true;first=last=e
+      b.setPointerCapture(e.pointerId)
+    }
+    b.onpointermove=e=>{
+      if(!first||e.pointerId!==first.pointerId||lock)return
+      const dx=e.clientX-first.clientX,dy=e.clientY-first.clientY
+      if(Math.hypot(dx,dy)<5&&last===first)return
+      if(id!=null&&!ghost){
+        ghost=prop(id);ghost.classList.add('floatingTool')
+        main.append(ghost);b.classList.add('held')
+      }
+      if(ghost){ghost.style.left=e.clientX+'px';ghost.style.top=e.clientY+'px'}
+      const length=Math.hypot(e.clientX-last.clientX,e.clientY-last.clientY)
+      last=e
+      if(move(e,dx,dy,length)){clear()}
+    }
+    b.onpointerup=e=>{
+      if(!first||first.pointerId!==e.pointerId)return
+      const dx=e.clientX-first.clientX,dy=e.clientY-first.clientY
+      clear()
+      if(!lock&&Math.hypot(dx,dy)>15)drop(e,dx,dy)
+    }
+    b.onlostpointercapture=b.onpointercancel=e=>{if(first&&e.pointerId===first.pointerId)clear()}
+  }
+  function tool(id,accept,finish){
+    tray.replaceChildren()
+    const b=button(id,null);back()
+    drag(b,id,()=>false,e=>{if(accept(e))finish(e)})
+    return b
   }
   function menu(){
     reset()
@@ -134,112 +183,88 @@ function kitten(s,tray,hint){
     if(task===0)cat.classList.add('sad')
     if(task===16)cat.classList.add('tummy')
     if(task===14)cat.classList.add('fever')
-    if(task!==0){
-    const wish=document.createElement('button');wish.className='wish'
-    wish.append(prop(wishes[need]));wish.setAttribute('aria-label',words[need])
-    wish.onclick=()=>choose(wishes[need]);s.append(wish)
+    let length=0
+    function stroke(e,dx,dy,d){
+      if(!near(e,52,48,49))return
+      length+=Math.min(d,50)
+      if(length<36)return
+      length=0
+      if(!cat.classList.contains('happy')){delight();ping(340)}
+      else sparkle(s,...point(e,s))
+      if(task===3&&++step===3){
+        lock=true;hint(lines[35]);need=4;later(menu,1600);return true
+      }
     }
-    wishes.forEach((i,j)=>{if(need!==0&&j===need)button(i,()=>choose(i)).className='want';else button(i,()=>choose(i))})
-    cat.onclick=()=>{if(task===0){sparkle(s,60,23,'?');cat.animate([{rotate:'0deg'},{rotate:'-6deg'},{rotate:'0deg'}],560)}else if(task===16||task===14)hint(words[need]);else{cat.classList.add('wave');sparkle(s,70,27);later(()=>cat.classList.remove('wave'),850)}}
+    drag(cat,null,stroke)
+    function hand(b){
+      drag(b,3,stroke)
+      b.onclick=null
+    }
+    if(task!==0){
+      const wish=document.createElement('button');wish.className='wish'
+      wish.append(prop(task));wish.setAttribute('aria-label',words[need])
+      if(task===3)hand(wish);else wish.onclick=()=>choose(task)
+      s.append(wish)
+    }
+    wishes.forEach(i=>{
+      const b=button(i,()=>choose(i))
+      if(i===3)hand(b)
+      if(task!==0&&i===task)b.className='want'
+    })
     hint(words[need])
   }
   function back(){
-    const b=document.createElement('button');b.textContent='К желаниям';b.className='back';b.onclick=menu;tray.append(b)
+    const b=document.createElement('button');b.textContent='↩';b.setAttribute('aria-label','К желаниям');b.className='back';b.onclick=menu;tray.append(b)
   }
   function done(msg){
     lock=true;need=(need+1)%wishes.length
-    cat.onpointerdown=cat.onpointerup=cat.onpointermove=null
     tray.replaceChildren();back();dots.textContent=''
-    if(!cat.classList.contains('asleep'))delight();hint(msg);ping(670)
-    timer=setTimeout(menu,3600)
+    if(!cat.classList.contains('asleep'))delight()
+    hint(msg);ping(670);timer=setTimeout(menu,3000)
   }
-  function progress(max){
-    dots.textContent='●'.repeat(step)+'○'.repeat(max-step)
+  function progress(max){dots.textContent='●'.repeat(step)+'○'.repeat(max-step)}
+  function mark(className,x,y,size,parent=cat){
+    const p=document.createElement('span');p.className=className
+    Object.assign(p.style,{left:x+'%',top:y+'%',width:size+'%'})
+    parent.append(p);return p
   }
-  function gesture(fn){
-    let start
-    cat.onpointerdown=e=>{
-      if(lock||!e.isPrimary)return
-      cat.setPointerCapture(e.pointerId)
-      start={x:e.clientX,y:e.clientY,id:e.pointerId}
-    }
-    cat.onpointercancel=()=>start=null
-    cat.onpointerup=e=>{
-      if(!start||start.id!==e.pointerId||lock)return
-      const dx=e.clientX-start.x,dy=e.clientY-start.y
-      start=null;fn(dx,dy)
-    }
-  }
-  function pet(){
-    progress(3);hint('Погладь меня сверху вниз.')
-    const guide=document.createElement('span');guide.className='guide';cat.append(guide)
-    gesture((x,y)=>{
-      if(Math.abs(y)<30||Math.abs(y)<Math.abs(x))return
-      clearTimeout(timer)
-      if(y<0){
-        cat.className='kit mad';hint('Фыр-р! Гладь от ушек вниз, пожалуйста.')
-        timer=setTimeout(()=>cat.className='kit',1600)
-      }else{
-        cat.className='kit';delight();ping();step++;progress(3)
-        if(step===3){guide.remove();done('Мур-мур! Как приятно!')}
-        else hint('Мур-мур! Ещё!')
+  function scrub(id,spots,finish){
+    tray.replaceChildren();const b=button(id,null);back()
+    step=0;progress(spots.length)
+    drag(b,id,(e,dx,dy,d)=>{
+      for(const p of spots){
+        if(!p.isConnected||!near(e,50,50,87,p))continue
+        p.rub=(p.rub||0)+Math.min(16,d)
+        p.style.opacity=Math.max(.18,1-p.rub/36)
+        if(p.rub<30)continue
+        p.remove();ping(530+step*75);step++;progress(spots.length)
+        sparkle(s,...point(e,s),'✦')
+        if(step===spots.length){step=0;dots.textContent='';finish();return true}
       }
     })
-    back()
-  }
-  function tool(i,fn){
-    tray.replaceChildren()
-    const item=button(i,()=>{if(!lock)fn()});back()
-    let ghost,first
-    item.onpointerdown=e=>{
-      if(lock||!e.isPrimary)return
-      first=e.clientY;item.setPointerCapture(e.pointerId)
-    }
-    item.onpointermove=e=>{
-      if(first==null||lock)return
-      if(!ghost&&first-e.clientY<8)return
-      if(!ghost){ghost=prop(i);ghost.classList.add('dragprop');s.append(ghost)}
-      const r=s.getBoundingClientRect()
-      ghost.style.left=e.clientX-r.left-ghost.offsetWidth/2+'px'
-      ghost.style.top=e.clientY-r.top-ghost.offsetWidth/2+'px'
-    }
-    item.onpointerup=e=>{
-      first=null
-      if(!ghost)return
-      ghost.remove();ghost=null;item.onclick=null
-      const r=s.getBoundingClientRect()
-      if(!lock&&e.clientY>r.top&&e.clientY<r.bottom&&e.clientX>r.left&&e.clientX<r.right)fn()
-      later(()=>{item.onclick=()=>{if(!lock)fn()}},300)
-    }
-    item.onpointercancel=()=>{ghost?.remove();first=null;ghost=null}
   }
   function serve(){
-    hint('Покорми меня с ложечки!');progress(3)
-    const bowl=place(4,6,72,25)
-    tool(5,()=>{
-      lock=true;ping()
-      const spoon=place(5,12,69,33);later(()=>{cat.classList.add('eating');bowl.style.transform='scale('+(1-step*.17)+')'},380);later(()=>cat.classList.remove('eating'),1150)
-      const r=cat.getBoundingClientRect(),a=s.getBoundingClientRect()
-      const anim=spoon.animate([{transform:'translate(0,0)'},{transform:'translate('+(r.left-a.left+r.width*.54-a.width*.20)+'px,'+(r.top-a.top+r.height*.43-a.height*.69-a.width*.18)+'px)'}],{duration:700,fill:'forwards'})
-      timer=setTimeout(()=>{
-        anim.cancel();spoon.remove();step++;progress(3);lock=false
-        if(step<3)return hint('Вкусно! Ещё ложечку!')
-        bowl.remove();dots.textContent='';hint('Теперь дай мне молочка для котят.')
-        tool(6,()=>{
-          const milk=place(6,32,70,36);ping();cat.classList.add('milk','eating');later(()=>cat.classList.remove('eating'),1200)
-          hint('Вытри мне усики салфеткой.');gesture((x,y)=>{if(Math.abs(x)>18)tray.firstChild.click()})
-          tool(7,()=>{
-            lock=true
-            cat.onpointerup=null;const cloth=place(7,37,35,26)
-            const c=cat.getBoundingClientRect(),box=s.getBoundingClientRect()
-            cloth.style.top=c.top-box.top+c.width*.45-box.width*.13+'px'
-            cloth.animate([{transform:'translateX(-45%)'},{transform:'translateX(60%)'},{transform:'translateX(-45%)'}],{duration:1050})
-            timer=setTimeout(()=>{cloth.remove();milk.remove();cat.classList.remove('milk');done('Спасибо! Усики чистые!')},1050)
-          })
+    hint(lines[36]);progress(3)
+    const bowl=place(4,3,75,27)
+    const mouth=e=>near(e,53,41,18)
+    tool(5,mouth,()=>{
+      lock=true;ping();cat.classList.add('eating')
+      step++;progress(3);bowl.style.scale=1-step*.14
+      later(()=>{
+        cat.classList.remove('eating');lock=false
+        if(step<3)return hint(lines[37])
+        bowl.remove();dots.textContent='';hint(lines[38])
+        tool(6,mouth,()=>{
+          ping();cat.classList.add('eating');lock=true
+          later(()=>{
+            lock=false;cat.classList.remove('eating');hint(lines[39])
+            scrub(7,[mark('cream',43,43,15),mark('cream',61,43,15)],()=>done(lines[55]))
+          },850)
         })
-      },730)
+      },850)
     })
   }
+
   function field(text,max){
     reset();back();s.className='outside';hint(text);progress(max)
     cat.className='kit run ready'
@@ -298,7 +323,7 @@ function kitten(s,tray,hint){
       if(start==null)return
       const dy=start-e.clientY;start=null
       const rect=s.getBoundingClientRect()
-      toss(dy>18?(e.clientX-rect.left)/rect.width*100:step%2?74:26,dy>18?dy/s.clientHeight*120:43)
+      if(dy>18)toss((e.clientX-rect.left)/rect.width*100,dy/s.clientHeight*120)
     }
     b.onpointercancel=()=>start=null
     b.onclick=e=>{if(e.detail===0)toss(step%2?74:26,43)}
@@ -314,13 +339,13 @@ function kitten(s,tray,hint){
       last=k
       const [x,y]=holes[k],b=touch(1,x,y,30)
       b.classList.add('peek');const r=b.getBoundingClientRect();watchCat(s,cat,r.left,r.top)
-      b.onclick=()=>{
+      drag(b,null,(e,dx,dy)=>{b.style.translate=dx+"px "+dy+"px"},(e,dx,dy)=>{
         if(lock||!b.isConnected)return
         clearTimeout(timer);lock=true;b.remove();moveKit(x+15,y+19)
         ping(800);step++;progress(4)
         timer=setTimeout(()=>{lock=false;if(step===4)win('Нашли мышку!');else peek()},620)
-      }
-      timer=setTimeout(()=>{b.remove();peek()},2850)
+      })
+      function hide(){if(carrying){timer=setTimeout(hide,300);return}b.remove();peek()}timer=setTimeout(hide,2850)
     }
     peek()
   }
@@ -357,14 +382,14 @@ function kitten(s,tray,hint){
       bug.onpointerdown=e=>{held=true;bug.setPointerCapture(e.pointerId)}
       bug.onpointermove=drag
       bug.onpointerup=bug.onpointercancel=()=>{held=false}
-      bug.onclick=()=>{if(!lock)hint('Теперь коснись цветка!')}
-      flower.onclick=land
+
     }
     fly()
   }
   function walk(){
     field('Веди котика пальчиком от цветка к цветку!',4)
     place(10,0,3,32)
+    let walking=null
     const positions=[[70,54],[36,23],[7,49],[44,68]]
     function next(){
       const [x,y]=positions[step]
@@ -374,9 +399,9 @@ function kitten(s,tray,hint){
         lock=true;flower.remove();moveKit(x+10,y+14);step++;progress(4);ping()
         timer=setTimeout(()=>{lock=false;if(step===4)win('Как хорошо на полянке!');else next()},520)
       }
-      flower.onclick=reach
+      s.onpointerdown=e=>{walking=null;if(near(e,50,50,62,cat)){walking=e.pointerId;s.setPointerCapture(e.pointerId)}}
       s.onpointermove=e=>{
-        if(lock||!e.buttons)return
+        if(lock||walking!==e.pointerId||!s.hasPointerCapture(e.pointerId))return
         const r=s.getBoundingClientRect(),u=(e.clientX-r.left)*100/r.width,v=(e.clientY-r.top)*100/r.height
         moveKit(u,v)
         if(Math.hypot(u-x-10,v-y-10)<16)reach()
@@ -384,114 +409,162 @@ function kitten(s,tray,hint){
     }
     next()
   }
-  function clinic(){
-    cat.className='kit fever'
-    progress(4)
-    hint('Котику жарко. Давай измерим температуру.')
-    tool(19,()=>{
-      lock=true
-      const meter=place(19,35,35,38)
-      meter.animate([{transform:'translateY(95%)'},{transform:'translateY(0)'}],640)
-      const read=document.createElement('strong');read.className='temp';read.textContent='…';s.append(read)
-      timer=setTimeout(()=>{
-        step++;progress(4);lock=false;ping(850)
-        read.textContent='40 °C';meter.remove()
-        hint('У котика жар! Позови доктора.')
-        tool(22,()=>{
-          step++;progress(4);read.remove()
-          const doc=place(22,2,12,33)
-          hint('Доктор осмотрел котика. Дай ему водички.')
-          tool(20,()=>{
-            step++;progress(4);doc.remove();ping()
-            place(20,34,69,33)
-            hint('Теперь уложи котика в кроватку.')
-            tool(8,()=>{
-              reset();s.className='dark';place(8,10,39,80)
-              cat.className='kit asleep';cat.style.zIndex=1
-              hint('Котик отдыхает…');lock=true;back()
-              timer=setTimeout(()=>win('Котик отдохнул. Ему уже лучше!'),2300)
+  function bath(){
+    s.className='washroom'
+    cat.style.bottom='12%'
+    const tub=place(12,9,54,82);cat.style.zIndex=1
+    const places=[[28,43],[72,45],[39,68],[65,75]]
+    const mud=places.map(([x,y])=>mark('mud',x,y,15))
+    const burrs=[[68,16],[22,61],[60,57]]
+    hint('Вытащи колючки.');progress(3);back()
+    for(const [x,y] of burrs){
+      const p=mark('burr',x,y,20);p.append(prop(32))
+      drag(p,null,(e,dx,dy)=>{
+        p.style.translate=dx+'px '+dy+'px'
+        if(Math.hypot(dx,dy)<35)return
+        p.remove();ping();step++;progress(3);sparkle(s,...point(e,s),'✦')
+        if(step===3){
+          hint(lines[49])
+          scrub(13,mud,()=>{
+            hint('Смой пену душем.')
+            const foam=places.map(([x,y])=>mark('suds',x,y,21))
+            scrub(31,foam,()=>{
+              tub.remove();hint(lines[50])
+              scrub(7,places.map(([x,y])=>mark('wet',x,y,11)),()=>done(lines[55]))
             })
           })
+        }
+        return true
+      },undefined,()=>p.style.translate='')
+    }
+  }
+  function heartbeat(){
+    if(!sound||!ctx)return
+    for(let n=0;n<6;n++){
+      const beat=ctx.createOscillator(),volume=ctx.createGain()
+      const t=ctx.currentTime+Math.floor(n/2)*.63+(n%2)*.165
+      beat.frequency.setValueAtTime(n%2?146:121,t)
+      beat.frequency.exponentialRampToValueAtTime(61,t+.13)
+      volume.gain.setValueAtTime(0,t)
+      volume.gain.linearRampToValueAtTime(n%2?.11:.18,t+.012)
+      volume.gain.exponentialRampToValueAtTime(.0001,t+.145)
+      beat.connect(volume);volume.connect(ctx.destination)
+      beat.start(t);beat.stop(t+.15)
+    }
+  }
+  function clinic(){
+    cat.className='kit fever'
+    const plan=[
+      [19,41,40,32,lines[43],'40 °C'],
+      [25,55,60,21,'Послушай сердечко.','♥'],
+      [27,53,43,15,'Загляни в горлышко.','А-а-а!'],
+      [28,27,17,19,'Посмотри ушки.','✓'],
+      [29,53,36,14,'Проверь носик.','✓'],
+      [26,53,43,17,'Доктор дал котику лекарство.','♥'],
+      [30,52,18,19,'Положи прохладный компресс на лоб.','♥'],
+      [20,53,42,18,lines[45],'♥']
+    ]
+    const tools=new Map()
+    const read=document.createElement('strong');read.className='reading';s.append(read)
+    function ask(){
+      lock=false;read.textContent=''
+      const [id,x,y,r,t]=plan[step]
+      hint(t);progress(plan.length)
+      tools.get(id).classList.add('want')
+    }
+    for(const [id,x,y,r,t,result] of plan){
+      const b=button(id,null);tools.set(id,b)
+      drag(b,id,()=>false,e=>{
+        const index=plan.findIndex(row=>row[0]===id)
+        if(index<step||!(near(e,x,y,r)||id===28&&near(e,75,18,20)))return
+        if(index!==step){
+          if(!step||step>4||index>4)return
+          tools.get(plan[step][0]).classList.remove('want')
+          ;[plan[index],plan[step]]=[plan[step],plan[index]]
+          hint(t)
+        }
+        lock=true;b.disabled=true;b.classList.remove('want')
+        read.textContent=result
+        const show=prop(id)
+        show.classList.add('checking');cat.append(show)
+        show.style.left=(id===28&&point(e)[0]>50?73:x)+'%';show.style.top=y+'%'
+        if(id===25){
+          read.classList.add('beat')
+          heartbeat()
+        }else ping()
+        if(id===27||id===26||id===20)cat.classList.add('eating')
+        if([27,28,29].includes(id)){
+          const lens=mark('exam',id===28?parseFloat(show.style.left):x,y,37)
+          lens.innerHTML='<span></span>'
+          
+          lens.classList.add(id===27?'mouth':id===28?'ear':'nose')
+          later(()=>lens.remove(),1550)
+        }
+        later(()=>{
+          read.classList.remove('beat');show.remove();cat.classList.remove('eating')
+          if(id===19)cat.className="kit"
+          if(++step===plan.length){reset();sleep(true)}
+          else ask()
+        },id===25?1980:1600)
+      })
+    }
+    back();ask()
+  }
+  function pull(node,axis,sign,dist,finish){
+    drag(node,null,(e,dx,dy)=>{
+      const n=Math.max(0,(axis==='x'?dx:dy)*sign)
+      node.style.translate=axis==='x'?sign*n+'px 0':'0 '+sign*n+'px'
+      if(n>=dist){finish();return true}
+    },undefined,()=>node.style.translate='')
+  }
+  function sleep(healing=false){
+    hint(lines[46]);back()
+    place(8,12,56,76)
+    cat.style.width='54%';cat.style.bottom='39%';cat.style.zIndex=1
+    pull(cat,'y',1,Math.max(40,s.clientHeight*.14),()=>{
+      cat.style.bottom='14%';cat.className='kit asleep';cat.style.pointerEvents='none'
+      ping();hint('Подтяни одеяло.')
+      const blanket=place(21,19,79,62);blanket.classList.add('movable')
+      pull(blanket,'y',-1,Math.max(32,s.clientHeight*.10),()=>{
+        blanket.style.top='67%';blanket.style.pointerEvents='none'
+        hint('Потяни за шнурок.')
+        const moon=place(9,5,14,23);moon.classList.add('movable','cord')
+        pull(moon,'y',1,35,()=>{
+          moon.style.pointerEvents='none';s.className='dark'
+          done(healing?lines[54]:lines[48])
         })
-      },1500)
+      })
     })
   }
-  function potty(){s.className='washroom';
-    cat.className='kit tummy'
-    cat.style.width='53%';cat.style.bottom='34%'
-    const pan=place(16,25,60,50)
-    pan.style.filter='grayscale(.7)'
-    hint('Насыпь наполнитель в лоток.')
-    tool(18,()=>{
-      lock=true;const bag=place(18,50,32,31)
-      bag.animate([{transform:'rotate(0)'},{transform:'rotate(-110deg)'},{transform:'rotate(0)'}],980)
-      timer=setTimeout(()=>{
-        bag.remove();pan.style.filter='';lock=false
-        hint('Отведи котика в лоток.')
-        function sit(){
-          if(lock)return
-          lock=true;cat.onpointerup=null;cat.onclick=null;pan.onclick=null
-          cat.style.transition='bottom .48s';cat.style.bottom='21%'
-          timer=setTimeout(()=>{
-            cat.className='kit';cat.style.bottom='38%';lock=false
-            hint('Убери комочки совочком.')
-            tray.replaceChildren();back();step=0;progress(3)
-            for(const x of [32,44,56]){
-              const clump=document.createElement('button')
-              clump.className='clump';clump.style.left=x+'%';clump.setAttribute('aria-label','Убрать комочек')
-              s.append(clump)
-              clump.onclick=()=>{
-                clump.remove();ping()
-                const scoop=place(17,x-4,53,25)
-                scoop.animate([{transform:'translateY(30%)'},{transform:'translateY(-35%)'}],440)
-                setTimeout(()=>scoop.remove(),460)
-                step++;progress(3)
-                if(step===3)win('Лоток чистый. Спасибо!')
-              }
-            }
-          },1300)
-        }
-        tool(16,sit);cat.onclick=sit;pan.style.pointerEvents='auto';pan.onclick=sit
-        gesture((dx,dy)=>{if(dy>25)sit()})
-      },1000)
+  function potty(){
+    s.className='washroom';cat.className='kit tummy'
+    cat.style.width='53%';cat.style.bottom='38%'
+    const pan=place(16,20,57,60);pan.style.filter='grayscale(.9)'
+    hint(lines[40])
+    tool(18,e=>near(e,50,48,56,pan),()=>{
+      ping();pan.style.filter='';tray.replaceChildren();back();hint(lines[41])
+      pull(cat,'y',1,s.clientHeight*.14,()=>{
+        cat.style.bottom='21%';lock=true;cat.style.pointerEvents='none'
+        later(()=>{
+          lock=false;cat.style.bottom='38%';cat.className='kit';hint(lines[42])
+          scrub(17,[30,50,70].map(x=>mark('lump',x,48,20,pan)),()=>win(lines[55]))
+        },1100)
+      })
     })
   }
   function choose(i){
     reset()
     if(i===0){
       cat.classList.add('wave');later(()=>cat.classList.remove('wave'),1080)
-      hint('Во что поиграем?')
+      hint(lines[28])
       for(let j=0;j<3;j++)button(j,[ball,mouse,butterfly][j])
       back()
     }else if(i===4)serve()
-    else if(i===3)pet()
     else if(i===10)walk()
     else if(i===16)potty()
-    else if(i===8){
-      place(8,10,42,80);cat.style.zIndex=1
-      hint('Выключи свет, пожалуйста.')
-      tool(9,()=>{s.className='dark';cat.className='kit asleep';place(9,5,5,23);done('Сладких снов!')})
-    }else if(i===14)clinic()
-    else{
-      s.className='washroom';cat.style.bottom='17%'
-      place(12,14,48,72)
-      hint('Помой меня губкой!');progress(3)
-      const wash=()=>{
-        if(lock)return
-        step++;progress(3);ping()
-        const sponge=place(13,20+step*10,28,24)
-        delight()
-        for(let n=0;n<6;n++){
-          const p=document.createElement('i');p.className='foam'
-          p.style.left=(15+Math.random()*57)+'%';p.style.top=(42+Math.random()*26)+'%'
-          p.style.width=(7+Math.random()*11)+'%';s.append(p)
-        }
-        sponge.animate([{transform:'translateX(-50%)'},{transform:'translateX(50%)'}],550)
-        setTimeout(()=>sponge.remove(),550)
-        if(step===3){cat.onpointerup=null;hint('Теперь вытри меня!');tool(7,()=>{s.querySelectorAll('.prop,.foam').forEach(p=>p.remove());cat.style.bottom='8%';done('Я чистый и пушистый!')});gesture((x,y)=>{if(Math.hypot(x,y)>25)tray.firstChild.click()})}
-      }
-      tool(13,wash);gesture(wash)
-    }
+    else if(i===8)sleep()
+    else if(i===14)clinic()
+    else bath()
   }
   menu()
 }
