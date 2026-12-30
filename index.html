@@ -1,0 +1,88 @@
+<!doctype html><html lang="ru"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Полянка">
+<meta name="theme-color" content="#fff8eb">
+<link rel="apple-touch-icon" href="icon.png">
+<title>Полянка Вероники</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+body{margin:0;background:radial-gradient(ellipse at bottom,#ffe4dc,transparent 65%),#fff8eb;color:#653f48;font: bold 18px ui-rounded,"Arial Rounded MT Bold",system-ui,sans-serif;min-height:100svh;text-align:center;padding:calc(env(safe-area-inset-top) + 12px) 14px calc(env(safe-area-inset-bottom) + 18px)}
+button{font:inherit;cursor:pointer;touch-action:manipulation;color:inherit;background:white;border:none;border-radius:24px;box-shadow:0 5px 0 #ac685827,0 6px 14px #ad695317;transition:transform .15s;padding:0}
+button:active{transform:scale(.93)}
+header,main{max-width:940px;margin:auto}
+header{display:flex;align-items:center;justify-content:space-between;margin:0 auto 15px;gap:6px}
+header button,header i{width:50px;height:50px;font-size:26px;border-radius:50%;flex:none}
+header i{background:url(icon.png) center/cover;transform:rotate(-8deg);border:3px solid white}
+h1{font-size:clamp(21px,5.6vw,35px);line-height:1.1;margin:2px 0;font-weight:900;letter-spacing:-.6px}
+h1 span{color:#d74b73}
+.menu{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;max-width:480px}
+.tile{overflow:hidden;border:4px solid white;display:grid;place-items:center;line-height:34px;font-size:clamp(16px,4vw,20px)}
+.art{width:100%;display:block;position:relative;overflow:hidden;aspect-ratio:1.18;border-radius:20px}
+.art:before{content:"";position:absolute;inset:0;background:url(pals.webp) var(--x) var(--y)/304% 310%}
+
+
+
+.play{max-width:540px}
+#scene{border-radius:38px;position:relative;display:grid;place-items:center;background:var(--bg);height:clamp(250px,53svh,490px);overflow:hidden;box-shadow:inset 0 0 0 5px #ffffff92}
+#scene svg{height:100%;width:100%;position:absolute;touch-action:manipulation}
+#hint{display:block;margin:14px auto;font-size:20px}
+#tray{display:flex;justify-content:center;gap:12px;flex-wrap:wrap}
+#tray button{width:clamp(62px,19vw,84px);height:clamp(62px,19vw,84px);font-size:40px;display:grid;place-items:center;border:4px solid white}
+#tray button.on{outline:4px solid #864565;transform:translateY(-4px)}
+.pop{position:absolute;top:42%;font-size:56px;pointer-events:none;animation:rise 1s both;z-index:4}
+@keyframes rise{to{transform:translateY(-120px) scale(1.6);opacity:0}}
+.plant{font-size:clamp(50px,16vw,74px);background:none;box-shadow:none;line-height:1.25}
+.ball{width:80%;height:85%;border-radius:50%;background:radial-gradient(circle at 30% 24%,#fff 4%,transparent 9%),var(--c);box-shadow:inset -8px -10px 0 #80383c22;position:relative}
+.ball:after{content:"";position:absolute;top:100%;left:50%;height:30%;border-left:3px solid #967280}
+</style><link rel="stylesheet" href="games.css"><script src="lunch-audio.js"></script><script src="lunch.js"></script><script src="games.js"></script>
+<header></header><main></main>
+<script>
+const $=s=>document.querySelector(s),main=$('main'),names=['Покорми меня','Пузырьки','Мой котёнок','Раскраски','Учим цвета','Наряды','Мой сад'],bg=['#ffceb3','#91dafe','#abefea','#fff1af','#e4d4ff','#ffcde0','#ddf7ad']
+let sound=true,game=-1,timer,voice='',ctx
+function say(t){voice=t;if(!sound||!window.speechSynthesis)return
+speechSynthesis.cancel();let u=new SpeechSynthesisUtterance(t);u.lang='ru-RU';u.rate=.89;speechSynthesis.speak(u)}
+function ping(f=580){if(!sound||!window.AudioContext)return;ctx??=new AudioContext();ctx.resume();let o=ctx.createOscillator(),g=ctx.createGain();o.connect(g);g.connect(ctx.destination);o.frequency.value=f;o.frequency.exponentialRampToValueAtTime(f*1.6,ctx.currentTime+.12);g.gain.value=.08;g.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+.18);o.start();o.stop(ctx.currentTime+.2)}
+function joy(t='💗'){ping();let e=document.createElement('div');e.className='pop';e.textContent=t;$('#scene').append(e);setTimeout(()=>e.remove(),1050)}
+function show(n=-1){
+if(![-1,0,1,2,4].includes(n))n=-1
+if(game===0)stopLunch();clearTimeout(timer);game=n;window.speechSynthesis?.cancel()
+$('header').innerHTML=(n<0?'<i></i>':'<button aria-label="Домой" onclick="show()">🏠</button>')+'<h1>'+(n<0?'Привет, <span>Вероника!</span>':names[n])+'</h1><button id="sound" aria-label="Включить или выключить звук">'+(sound?'🔊':'🔇')+'</button>'
+$('#sound').onclick=e=>{sound=!sound;e.target.textContent=sound?'🔊':'🔇';if(game===0)repeatLunch();else if(sound)say(voice);else window.speechSynthesis?.cancel()}
+main.className=n<0?'menu':'play'
+if(n<0){voice='Вероника, выбери игру!';main.innerHTML=[0,1,2,4].map(i=>'<button class="tile" onclick="show('+i+')"><span class="art" style="--x:'+[0,50,100][i%3]+'%;--y:'+[0,47.2,100][Math.floor(i/3)]+'%"></span>'+names[i]+'</button>').join('');return}
+main.innerHTML='<div id="scene" style="--bg:'+bg[n]+'"></div><button id="hint" style="background:none;box-shadow:none" onclick="say(voice)"></button><div id="tray"></div>'
+window.scrollTo(0,0);let s=$('#scene'),tray=$('#tray')
+function hint(t){$('#hint').textContent=t;say(t)}
+function buttons(items,fn){tray.replaceChildren();items.forEach((x,i)=>{let b=document.createElement('button');b.textContent=x;b.onclick=()=>fn(i,b);tray.append(b)})}
+function row(){s.style.display='flex';s.style.justifyContent='space-evenly'}
+const colors=['#f55358','#428beb','#ffcc29','#53c374','#b07aed','#ff914e'],labels=['красный','синий','жёлтый','зелёный','фиолетовый','оранжевый']
+if(n===2)return kitten(s,tray,hint)
+if(n===0)return lunch(s,tray,hint)
+if(n===1)return bubbles(s,hint)
+if(n===4){row();let target=-1
+function round(){let a=labels.map((_,i)=>i).sort(()=>Math.random()-.5).slice(0,3);target=a.find(i=>i!==target);a.sort(()=>Math.random()-.5);s.replaceChildren()
+hint('Где '+labels[target]+' шарик?');$('#hint').style.borderBottom='9px solid '+colors[target]
+for(let i of a){let b=document.createElement('button');b.style.cssText='width:29%;height:42%;background:none;box-shadow:none';b.setAttribute('aria-label',labels[i]);b.innerHTML='<div class="ball" style="--c:'+colors[i]+'"></div>';b.onclick=()=>{if(i===target){s.style.pointerEvents='none';joy('⭐');say('Да! '+labels[i]);b.style.opacity=.3;timer=setTimeout(()=>{s.style.pointerEvents='';round()},1900)}else say('Это '+labels[i]+'. Найди '+labels[target])};s.append(b)}}round();return}
+if(n===6){row();let steps=['🌰','🌱','🌿'],flowers=['🌻','🌷','🌼'];hint('Посади семечко в горшок!')
+for(let i=0;i<3;i++){let b=document.createElement('button'),k=0;b.className='plant';function plant(){b.innerHTML=(steps[k]||flowers[i])+'<br>🪴<br><span style="font-size:38px">'+['🌰','💧','☀️','🦋'][k]+'</span>'}plant();b.onclick=()=>{k=(k+1)%4;plant();joy(['🦋','💧','☀️','💖'][k]);hint(['Посади семечко!','Полей росток!','Добавь солнышко!','Цветочек вырос!'][k])};s.append(b)}return}
+let cat=n===2,fur=cat?'#ffb969':'#fff9f3',dress='#fa78a5',hat='',food='',sleep=false,foam=false,paint='#f55358',bear=false
+function draw(){
+let f=bear?'#d59961':fur
+s.innerHTML='<svg viewBox="0 0 320 340" stroke="#75483f" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" fill="'+f+'"><ellipse cx="160" cy="307" rx="116" ry="16" stroke="none" fill="#8f485120"/>'+
+(cat?'<path d="M82 124L77 41L144 87M238 124L243 41L176 87"/>':bear?'<circle cx="93" cy="94" r="34"/><circle cx="227" cy="94" r="34"/>':'<ellipse cx="121" cy="81" rx="26" ry="71" transform="rotate(-14 121 81)"/><ellipse cx="199" cy="81" rx="26" ry="71" transform="rotate(14 199 81)"/><path stroke="#ffa4ac" stroke-width="15" d="M111 40l11 47M209 40l-11 47"/>')+
+'<ellipse cx="160" cy="234" rx="66" ry="72"/><ellipse cx="117" cy="294" rx="33" ry="20"/><ellipse cx="203" cy="294" rx="33" ry="20"/>'+
+(n===5||n===3?'<path fill="'+dress+'" d="M114 193H206L248 273Q160 309 72 273Z"/><path stroke="white" stroke-width="8" d="M92 263Q160 286 228 263"/>':'')+
+'<ellipse cx="87" cy="229" rx="21" ry="31"/><ellipse cx="233" cy="229" rx="21" ry="31"/><ellipse cx="160" cy="145" rx="100" ry="77"/><g fill="#ff9899" stroke="none"><ellipse cx="102" cy="167" rx="17" ry="10"/><ellipse cx="218" cy="167" rx="17" ry="10"/></g>'+
+(sleep?'<path fill="none" d="M101 145q14 15 28 0M191 145q14 15 28 0"/>':'<g fill="#523534" stroke="none"><circle cx="116" cy="143" r="10"/><circle cx="204" cy="143" r="10"/><path stroke="white" stroke-width="6" d="M113 140h1M201 140h1"/></g>')+
+'<path fill="none" d="M139 172q10 13 21 -3q11 16 21 3"/><path fill="#ee8588" d="M151 158Q160 154 169 158L160 168Z"/><g text-anchor="middle" stroke="none" font-size="60"><text x="211" y="105">'+hat+'</text><text x="160" y="235">'+food+'</text>'+(foam?'<text x="160" y="296">🫧🫧🫧</text>':'')+'</g></svg>'
+if(n===3)s.querySelectorAll('ellipse,circle,path').forEach(el=>{if(el.closest('g')||el.getAttribute('fill')==='none')return;el.onclick=()=>{el.setAttribute('fill',paint);ping()}})
+}
+draw()
+if(n===3){hint('Выбери краску и коснись рисунка!');buttons([...colors.map(()=>''),'🐰','🐻'],(i,b)=>{if(i>=6){bear=i===7;draw();return}paint=colors[i];tray.querySelector('.on')?.classList.remove('on');b.classList.add('on');say(labels[i])});colors.forEach((c,i)=>{tray.children[i].style.background=c;tray.children[i].setAttribute('aria-label',labels[i])});tray.firstChild.className='on';return}
+if(n===5){hint('Наряди зайку!');buttons(['👗','👗','👗','👗','🎀','👑','🌸','🧢'],(i,b)=>{if(i<4)dress=colors[i];else hat=hat===b.textContent?'':b.textContent;draw();joy('✨')});for(let i=0;i<4;i++){let b=tray.children[i];b.style.background=colors[i];b.innerHTML='<svg viewBox="0 0 60 60" width="52"><path fill="white" d="M20 6Q30 20 40 6L50 16L43 22L39 19L53 50Q30 58 7 50L21 19L17 22L10 16Z"/></svg>';b.setAttribute('aria-label',labels[i])}return}
+
+}
+show()
+if(location.protocol==='https:'&&'serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{})
+</script></html>
